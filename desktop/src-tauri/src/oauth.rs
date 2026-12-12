@@ -10,7 +10,13 @@ use url::Url;
 
 pub const DEFAULT_CF_AUTH_URL: &str = "https://dash.cloudflare.com/oauth2/auth";
 pub const DEFAULT_CF_TOKEN_URL: &str = "https://dash.cloudflare.com/oauth2/token";
-pub const CF_SCOPE: &str = "account:read workers_scripts:write user:read offline_access";
+pub const DEFAULT_CF_CLIENT_ID: &str = "fe25f72a1614ac4fe1b1df92a2e8973f";
+pub const CF_SCOPE: &str = "workers-scripts.admin";
+
+pub fn resolve_client_id(input: &str) -> &str {
+    let trimmed = input.trim();
+    if trimmed.is_empty() { DEFAULT_CF_CLIENT_ID } else { trimmed }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PkceChallenge {
@@ -172,5 +178,13 @@ mod tests {
     fn callback_rejects_mismatched_state() {
         let err = parse_callback_query("GET /callback?code=abc&state=wrong HTTP/1.1", "expected").unwrap_err();
         assert!(err.contains("mismatch"));
+    }
+
+    #[test]
+    fn resolves_default_cf_client_id_and_single_scope() {
+        assert_eq!(DEFAULT_CF_CLIENT_ID.len(), 32);
+        assert_eq!(CF_SCOPE, "workers-scripts.admin");
+        assert_eq!(resolve_client_id("  "), DEFAULT_CF_CLIENT_ID);
+        assert_eq!(resolve_client_id("custom_id"), "custom_id");
     }
 }
