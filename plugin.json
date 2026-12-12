@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "calendriel",
+  "version": "1.0.0",
+  "description": "Calendriel is an open-source AI agent project from Colorado Startups. Search public community events, filter regions, and generate calendar subscribe links over read-only MCP.",
+  "author": {
+    "name": "Colorado Startups",
+    "url": "https://github.com/Colorado-Startups"
+  },
+  "homepage": "https://coloradostartups.org/calendriel-app/",
+  "repository": "https://github.com/Colorado-Startups/calendriel",
+  "license": "Apache-2.0",
+  "keywords": ["events", "calendar", "ics", "community", "mcp", "colorado-startups"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Calendriel",
+        "shortDescription": "Local AI event calendar MCP",
+        "longDescription": "Calendriel is an open-source AI agent run by Colorado Startups. Search public startup and tech events, filter regional chapters, inspect event details, and generate Google, Apple, or Microsoft calendar subscribe links over read-only remote MCP. Always verify event details directly before attending; Calendriel never submits forms or registers attendees.",
+        "developerName": "Colorado Startups",
+        "category": "Productivity",
+        "capabilities": ["Interactive"],
+        "websiteURL": "https://coloradostartups.org/calendriel-app/",
+        "privacyPolicyURL": "https://coloradostartups.org/privacy/",
+        "defaultPrompt": [
+          "What startup events are happening this week in Colorado?"
+        ],
+        "composerIcon": "./assets/icon-48.png",
+        "logo": "./assets/icon-256.png",
+        "brandColor": "#002868"
+      }
+    }
+  }
+}
