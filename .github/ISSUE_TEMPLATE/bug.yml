@@ -1,0 +1,18 @@
+name: Bug Report
+description: Report a bug, regression, feed failure, or hygiene finding
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What broke?
+      description: One idea per sentence; never paste secrets or emails
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Verification or reproduction steps
+      placeholder: "node tools/checks.ts"
+    validations:
+      required: true

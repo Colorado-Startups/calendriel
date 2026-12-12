@@ -1,2 +1,42 @@
-# calendriel
-Calendriel: open-source topic-and-region event calendar builder, Mirror of Events setup game, Cloudflare Free Edge Worker + SQLite DO, Streamable HTTP /mcp, and free Linux desktop app. Apache-2.0.
+# Calendriel (`kal-EN-dree-el`)
+
+[![Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-005DE0.svg)](LICENSE)
+[![Cloudflare Free Edge](https://img.shields.io/badge/Stack-GitHub%20%2B%20Cloudflare%20%2B%20MCP-001970.svg)](blueprints/calendriel.yaml)
+
+| Surface | [Calendriel Wiki](docs/wiki/Home.md) · [Project #36](https://github.com/orgs/Colorado-Startups/projects/36) · [Issues](https://github.com/Colorado-Startups/calendriel/issues) · [Colorado Flagship (`events`)](https://github.com/Colorado-Startups/events) |
+| --- | --- |
+
+Open-source topic-and-region event calendar builder running 100% inside **three ecosystems** (`GitHub + Cloudflare Free Edge + AI Desktop MCP`). Built for founders, community builders, and local organizers to stand up a clean, noise-filtered event website, RFC 5545 `.ics` calendar, RSS feed, and remote `/mcp` server in under 10 minutes at `$0` hosting cost.
+
+> **Disclosure: Calendriel is an open-source AI agent project from Colorado Startups.** It reads public feeds, never registers people for events, never hosts third-party user credentials, and gates live publishing behind human click approval.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  CFG["1. blueprints/calendriel.yaml<br/>Topic + Region + Noise Shield"] --> HARV["2. GitHub Actions 6h Harvest<br/>ICS + RSS + JSON-LD (Strict TS)"]
+  HARV -->|"HMAC-SHA256 /api/sync"| EDGE["3. Self-Hosted $0 Cloudflare Edge<br/>Worker + SQLite Durable Object"]
+  EDGE --> WEB["Brand Navy Web Calendar + .ics + RSS"]
+  EDGE --> MCP["4. Streamable HTTP /mcp (2026-07-28)<br/>8 Allowed AI Desktop Apps"]
+  OSS["5. Free Linux Desktop App"] --> CFG
+```
+
+## Capabilities
+
+| Layer | Status | Details |
+| --- | --- | --- |
+| Declarative Blueprint | Ready (`PR #1`) | [`blueprints/calendriel.yaml`](blueprints/calendriel.yaml) defines topic signals, geo rules, sub-regions, and Noise Shield blocklist |
+| Hygiene & Type Gate | Ready (`PR #1`) | Strict TypeScript (`^7.0.2`, `0` runtime deps) + [`tools/checks.ts`](tools/checks.ts) + Bastion MIT `gitleaks` |
+| Multi-Format Harvester | Tracked (`#2`) | RFC 5545 ICS, RSS/Atom, `schema.org/Event` JSON-LD, deduplication, 6h HMAC push |
+| Edge Worker + SQLite DO | Tracked (`#3`) | `$0` Cloudflare Worker + `CalendrielMirror` DO + Loop B Constellation Fog Map + `/mcp` |
+| Dual AI Desktop Pack | Tracked (`#4`) | Official MCP Registry OIDC, Claude Directory metadata, `.claude-plugin/`, local stdio setup MCP |
+| Canonical Desktop & Linux | Tracked (`#5`) | Tauri 2 Rust core, Mirror of Events 5-Quest HUD, free Linux `.AppImage` + `.deb` + Flatpak YAML |
+
+## Verify Locally
+
+```bash
+node tools/checks.ts --self-test
+node tools/checks.ts
+npm ci --ignore-scripts
+npx tsc --noEmit
+```

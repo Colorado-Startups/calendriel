@@ -1,0 +1,15 @@
+{
+  "comment": "Quality, Speed and Consumption config aligned to Bastion v7.2.0. Projects points at org board 36, Calendriel.",
+  "tabs": [
+    "code",
+    "documentation",
+    "issues",
+    "pull-requests",
+    "actions",
+    "projects",
+    "security",
+    "dependabot",
+    "insights",
+    "settings"
+  ]
+}

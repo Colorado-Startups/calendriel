@@ -1,0 +1,122 @@
+# blueprints/calendriel.yaml: declarative topic-and-region community calendar schema.
+schema: colorado-startups.calendriel/v1
+name: Calendriel Blueprint
+slug: calendriel
+disclosure: Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds and never registers people for events.
+
+community:
+  name: Example Local Builders
+  topic: Startups, Founders & Tech
+  time_zone: America/Denver
+  window_days: 90
+  refresh_cron: "0 */6 * * *"
+
+brand:
+  palette:
+    mode: light-only
+    background: "#FFFFFF"
+    surface: "#F2F4F8"
+    navy: "#001970"
+    gold: "#FFD100"
+  max_startup_js_kb: 15
+
+geography:
+  places:
+    - colorado
+    - denver
+    - boulder
+    - colorado springs
+    - fort collins
+  zip_ranges:
+    - min: 80000
+      max: 81658
+  out_of_region_terms:
+    - new york
+    - nyc
+    - san francisco
+    - silicon valley
+    - london
+  sub_regions:
+    - slug: metro-core
+      label: Metro Core
+      cities: [denver, boulder]
+    - slug: statewide
+      label: Statewide & Online
+      cities: []
+
+relevance:
+  topic_signals:
+    - startup
+    - founder
+    - entrepreneur
+    - venture
+    - investor
+    - pitch
+    - demo day
+    - hackathon
+    - ai
+    - developer
+  noise_shield_blocklist:
+    - yoga
+    - speed dating
+    - tuition
+    - fee bill
+    - fossils
+    - chronic illness
+    - bible
+    - worship
+    - weight loss
+    - essential oils
+    - knitting
+    - crochet
+    - pottery
+    - paint and sip
+    - line dancing
+    - trivia night
+    - bingo
+    - kindergarten
+    - preschool
+    - homeschool
+    - singles mixer
+    - singles night
+
+edge:
+  provider: cloudflare-free
+  storage: sqlite-durable-object
+  do_class: CalendrielMirror
+  mcp_protocol: "2026-07-28"
+  endpoints:
+    html: "/"
+    json: "/events.json"
+    ics: "/calendar.ics"
+    region_ics: "/calendar/:region.ics"
+    rss: "/feed.xml"
+    sync: "/api/sync"
+    mcp: "/mcp"
+    server_card: "/mcp/server-card"
+    ai_catalog: "/.well-known/ai-catalog.json"
+
+gamification:
+  setup_quests:
+    - id: q1-realm
+      title: Name the Realm
+      xp: 150
+      endowed_start: true
+    - id: q2-codex
+      title: Anchor the Codex
+      xp: 150
+    - id: q3-noise-shield
+      title: Defeat the Noise Shield Boss
+      xp: 150
+    - id: q4-mirror-seal
+      title: Light the Edge Beacon
+      xp: 150
+    - id: q5-watchers
+      title: Bind the Watchers
+      xp: 150
+  live_loops:
+    constellation_fog_map: true
+    coop_set_a_stone: true
+    local_cozy_itinerary: true
+    leaderboards: false
+    tracking_cookies: false

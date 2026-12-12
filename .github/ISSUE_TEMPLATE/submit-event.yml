@@ -1,0 +1,30 @@
+name: Submit Event
+description: Propose a public community event matching this calendar's topic and region
+labels: ["enhancement"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Event title
+    validations:
+      required: true
+  - type: input
+    id: start
+    attributes:
+      label: Start (ISO 8601 with timezone offset)
+      placeholder: "2026-12-18T17:30:00-07:00"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Public organizer event URL
+      placeholder: "https://example.org/events/demo-night"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: City / Venue or Online
+    validations:
+      required: true

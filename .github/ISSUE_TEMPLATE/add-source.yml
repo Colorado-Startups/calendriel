@@ -1,0 +1,24 @@
+name: Add Source Feed
+description: Propose a first-party public ICS, RSS, or JSON-LD feed for sources.yaml
+labels: ["enhancement"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Organizer name
+    validations:
+      required: true
+  - type: input
+    id: feed_url
+    attributes:
+      label: Public ICS, RSS, or JSON-LD URL
+      placeholder: "https://example.org/events.ics"
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Region slug
+      placeholder: "statewide"
+    validations:
+      required: true

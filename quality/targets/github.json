@@ -1,0 +1,25 @@
+[
+  {
+    "id": "issues.open_bugs",
+    "params": {
+      "comment": "Org board 36, titled Calendriel.",
+      "repo": "Colorado-Startups/calendriel",
+      "project_title": "Calendriel",
+      "project_columns": ["Todo", "In Progress", "Done"]
+    }
+  },
+  {
+    "id": "issues.area_labeled",
+    "params": {
+      "area_labels": ["accessibility", "ci", "code", "design", "documentation", "security"]
+    }
+  },
+  {
+    "id": "security.threat_model_current",
+    "params": {
+      "threat_model": "THREAT-MODEL.md",
+      "threat_model_covers": ["src", "worker", "mcp", "desktop", ".github/workflows"],
+      "threat_model_grace_days": 7
+    }
+  }
+]
