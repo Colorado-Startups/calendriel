@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "calendriel",
+  "main": "../dist/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "node ../scripts/emit-worker.ts"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MIRROR",
+        "class_name": "CalendrielMirror"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CalendrielMirror"]
+    }
+  ],
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
