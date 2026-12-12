@@ -21,7 +21,9 @@
         "category": "Productivity",
         "capabilities": ["Interactive"],
         "websiteURL": "https://coloradostartups.org/calendriel-app/",
+        "supportURL": "https://coloradostartups.org/contact/",
         "privacyPolicyURL": "https://coloradostartups.org/privacy/",
+        "termsOfServiceURL": "https://github.com/Colorado-Startups/calendriel/blob/main/LICENSE",
         "defaultPrompt": [
           "What startup events are happening this week in Colorado?"
         ],
