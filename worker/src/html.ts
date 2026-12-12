@@ -192,6 +192,7 @@ main{max-width:60rem;margin:0 auto;padding:1.5rem 1rem}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;border-bottom:1px solid var(--rule)}
 .ev-list{list-style:none;padding:0;margin:0}
 .ev-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--rule)}
+.ev-row[hidden]{display:none}
 .ev-actions{display:flex;gap:.4rem;shrink:0}
 .meta{color:var(--dim);font-size:.9rem}
 @media (max-width:600px){.ev-row{flex-direction:column;align-items:flex-start}}

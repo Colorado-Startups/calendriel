@@ -83,6 +83,7 @@ test("worker serves light-only Brand Navy calendar, <15 KB client JS, strict CSP
   const html = await htmlRes.text();
   assert.match(html, /#001970/);
   assert.match(html, /Constellation Fog Map/);
+  assert.match(html, /\.ev-row\[hidden\]\{display:none\}/);
   assert.ok(!html.includes("Expired Demo Night"));
   assert.ok(html.includes("Boulder AI Founders Coffee"));
   assert.ok(!html.includes("javascript:alert(1)"));
@@ -134,6 +135,33 @@ test("worker serves MCP 2026-07-28 with tool titles & readOnlyHint annotations, 
     assert.equal(t.annotations.destructiveHint, false);
   }
 
+  const preflight = await app.fetch(new Request("https://cal.example.org/mcp", { method: "OPTIONS" }));
+  assert.equal(preflight.status, 204);
+  assert.match(preflight.headers.get("access-control-allow-headers") ?? "", /MCP-Protocol-Version/);
+
+  const sseRes = await app.fetch(
+    new Request("https://cal.example.org/mcp", { headers: { Accept: "text/event-stream" } }),
+  );
+  assert.equal(sseRes.status, 405);
+
+  const searchRes = await app.fetch(
+    new Request("https://cal.example.org/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 25,
+        method: "tools/call",
+        params: { name: "search_events", arguments: { query: "Builders" } },
+      }),
+    }),
+  );
+  const searchPayload = JSON.parse(((await searchRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]?.text ?? "{}") as {
+    events: Array<{ id: string }>;
+  };
+  assert.ok(!searchPayload.events.some((e) => e.id === "ev-past"));
+  assert.ok(searchPayload.events.some((e) => e.id === "ev-live"));
+
   const issueHelp = await app.fetch(
     new Request("https://cal.example.org/mcp", {
       method: "POST",
@@ -144,15 +172,16 @@ test("worker serves MCP 2026-07-28 with tool titles & readOnlyHint annotations, 
         method: "tools/call",
         params: {
           name: "suggest_source_issue",
-          arguments: { name: "Boulder AI", feedUrl: "https://example.org/feed.ics", region: "metro-core" },
+          arguments: { name: "Boulder AI", feedUrl: "https://example.org/feed.xml", kind: "rss", region: "metro-core" },
         },
       }),
     }),
   );
   assert.equal(issueHelp.headers.get("Mcp-Name"), "suggest_source_issue");
   const issueJson = (await issueHelp.json()) as { result: { content: Array<{ text: string }> } };
-  const payload = JSON.parse(issueJson.result.content[0]?.text ?? "{}") as { readOnly: boolean; issueUrl: string };
+  const payload = JSON.parse(issueJson.result.content[0]?.text ?? "{}") as { readOnly: boolean; issueUrl: string; yamlSnippet: string };
   assert.equal(payload.readOnly, true);
+  assert.match(payload.yamlSnippet, /kind: rss/);
   assert.match(payload.issueUrl, /template=add-source\.yml/);
 
   const card = await app.fetch(new Request("https://cal.example.org/mcp/server-card"));

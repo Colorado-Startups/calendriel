@@ -21,7 +21,7 @@ export interface WorkerEnv {
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, Mcp-Method, Mcp-Name",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, Mcp-Method, Mcp-Name, MCP-Protocol-Version",
   "Access-Control-Expose-Headers": "Mcp-Method, Mcp-Name",
 };
 
@@ -72,11 +72,20 @@ export function createWorkerApp(
       const activeStore = durableObjectStore(env, store);
 
       if (url.pathname === "/api/sync" && request.method === "POST") {
+        const secret = env?.SYNC_WEBHOOK_SECRET ?? "";
+        const timestampHeader = request.headers.get("X-Calendriel-Timestamp");
+        const signatureHeader = request.headers.get("X-Calendriel-Signature");
+        if (!secret || !timestampHeader || !signatureHeader) {
+          return new Response(JSON.stringify({ ok: false, error: !secret ? "sync secret not configured" : "missing signature headers" }), {
+            status: 401,
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+          });
+        }
         const rawBody = await request.text();
         const sigCheck = await verifyHmacSignature({
-          secret: env?.SYNC_WEBHOOK_SECRET ?? "",
-          timestampHeader: request.headers.get("X-Calendriel-Timestamp"),
-          signatureHeader: request.headers.get("X-Calendriel-Signature"),
+          secret,
+          timestampHeader,
+          signatureHeader,
           rawBody,
           nowMs: now().getTime(),
         });
@@ -203,6 +212,12 @@ export function createWorkerApp(
 
       if (url.pathname === "/mcp") {
         if (request.method === "GET") {
+          if ((request.headers.get("Accept") ?? "").toLowerCase().includes("text/event-stream")) {
+            return new Response("SSE stream not offered; use POST /mcp", {
+              status: 405,
+              headers: { Allow: "POST", "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS },
+            });
+          }
           return new Response(
             JSON.stringify({
               name: slug,

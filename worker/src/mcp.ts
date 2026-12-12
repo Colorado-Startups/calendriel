@@ -1,5 +1,5 @@
 import { validUrl } from "../../src/lib/ics-builder.ts";
-import { endMsOf } from "../../src/lib/rss-builder.ts";
+import { endMsOf, isExpired } from "../../src/lib/rss-builder.ts";
 import type { BuildDocument, EventRecord } from "../../src/lib/types.ts";
 
 export const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
@@ -89,6 +89,7 @@ export const TOOLS: McpToolDefinition[] = [
       properties: {
         name: { type: "string", description: "Organizer name" },
         feedUrl: { type: "string", description: "Public https:// ICS, RSS, or web URL" },
+        kind: { type: "string", enum: ["ics", "rss", "atom", "jsonld", "web"], description: "Feed format (ics, rss, atom, jsonld, or web)" },
         region: { type: "string", description: "Target region slug" },
       },
       required: ["name", "feedUrl"],
@@ -146,7 +147,9 @@ export function answerTool(
     case "search_events": {
       const q = String(args.query ?? "").toLowerCase().trim();
       const limit = Math.min(Math.max(Number(args.limit) || 10, 1), 25);
+      const nowMs = now().getTime();
       const hits = events
+        .filter((e) => !isExpired(e, nowMs, tz))
         .filter((e) =>
           [e.title, e.location, e.organizer, e.description, e.category].some((f) => String(f ?? "").toLowerCase().includes(q)),
         )
@@ -185,12 +188,17 @@ export function answerTool(
     case "suggest_source_issue": {
       const orgName = String(args.name ?? "").trim();
       const feedUrl = validUrl(String(args.feedUrl ?? ""));
+      const rawKind = String(args.kind ?? "ics").trim().toLowerCase();
+      const allowedKinds = new Set(["ics", "rss", "atom", "jsonld", "web"]);
+      if (!allowedKinds.has(rawKind)) {
+        return { content: [{ type: "text", text: "kind must be ics, rss, atom, jsonld, or web" }], isError: true };
+      }
       const region = String(args.region ?? "statewide").trim();
       if (!orgName || !feedUrl) {
         return { content: [{ type: "text", text: "name and a valid http(s) feedUrl are required" }], isError: true };
       }
       const slug = orgName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const yamlSnippet = `- id: ${slug}\n  name: ${orgName}\n  kind: ics\n  url: ${feedUrl}\n  feed_url: ${feedUrl}\n  region: ${region}\n  trusted_org: false\n  default_category: community`;
+      const yamlSnippet = `- id: ${slug}\n  name: ${orgName}\n  kind: ${rawKind}\n  url: ${feedUrl}\n  feed_url: ${feedUrl}\n  region: ${region}\n  trusted_org: false\n  default_category: community`;
       const issueUrl = `${meta.repoUrl}/issues/new?template=add-source.yml&name=${encodeURIComponent(orgName)}&feed_url=${encodeURIComponent(feedUrl)}&region=${encodeURIComponent(region)}`;
       return asText({
         readOnly: true,
