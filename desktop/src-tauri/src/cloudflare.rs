@@ -132,16 +132,23 @@ pub async fn cf_list_accounts(client: &reqwest::Client, token: &str) -> Result<V
     Ok(list)
 }
 
-pub fn needs_initial_migration(status: u16, settings_body: &Value) -> bool {
+pub fn needs_initial_migration(status: u16, service_body: &Value) -> Result<bool, DeployError> {
     if status == 404 {
-        return true;
+        return Ok(true);
     }
-    let tag = settings_body
+    if !(200..300).contains(&status) {
+        return Err(DeployError::Refused(format!(
+            "Cloudflare returned HTTP {status} reading Worker service status"
+        )));
+    }
+    let tag = service_body
         .get("result")
-        .and_then(|r| r.get("migration_tag"))
+        .and_then(|r| r.get("default_environment"))
+        .and_then(|e| e.get("script"))
+        .and_then(|s| s.get("migration_tag"))
         .and_then(|t| t.as_str())
         .unwrap_or("");
-    tag != "v1"
+    Ok(tag != "v1")
 }
 
 pub async fn cf_needs_initial_migration(
@@ -152,7 +159,7 @@ pub async fn cf_needs_initial_migration(
 ) -> Result<bool, DeployError> {
     let acc = validate_account_id(account_id)?;
     let name = validate_script_name(script_name)?;
-    let url = format!("{CF_API}/accounts/{acc}/workers/scripts/{name}/settings");
+    let url = format!("{CF_API}/accounts/{acc}/workers/services/{name}");
     let resp = client
         .request(Method::GET, url)
         .bearer_auth(token)
@@ -166,8 +173,69 @@ pub async fn cf_needs_initial_migration(
     if status == 403 {
         return Err(DeployError::NoAccess);
     }
-    let val: Value = resp.json().await.unwrap_or(Value::Null);
-    Ok(needs_initial_migration(status, &val))
+    if status == 404 {
+        return Ok(true);
+    }
+    if !(200..300).contains(&status) {
+        let text = resp.text().await.unwrap_or_default();
+        return Err(DeployError::Refused(scrub_token(
+            &format!("Cloudflare HTTP {status}: {text}"),
+            token,
+        )));
+    }
+    let val: Value = resp
+        .json()
+        .await
+        .map_err(|e| DeployError::Network(scrub_token(&e.to_string(), token)))?;
+    needs_initial_migration(status, &val)
+}
+
+pub async fn cf_enable_workers_dev_subdomain(
+    client: &reqwest::Client,
+    token: &str,
+    account_id: &str,
+    script_name: &str,
+) -> Result<String, DeployError> {
+    let acc = validate_account_id(account_id)?;
+    let name = validate_script_name(script_name)?;
+    let sub_url = format!("{CF_API}/accounts/{acc}/workers/subdomain");
+    let sub_resp = client
+        .request(Method::GET, sub_url)
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|e| DeployError::Network(scrub_token(&e.to_string(), token)))?;
+    if sub_resp.status().as_u16() == 401 {
+        return Err(DeployError::Expired);
+    }
+    let sub_val: Value = sub_resp
+        .json()
+        .await
+        .map_err(|e| DeployError::Network(scrub_token(&e.to_string(), token)))?;
+    let subdomain = sub_val
+        .get("result")
+        .and_then(|r| r.get("subdomain"))
+        .and_then(|s| s.as_str())
+        .ok_or_else(|| {
+            DeployError::Refused(String::from(
+                "Enable your free workers.dev subdomain in Cloudflare dashboard first",
+            ))
+        })?
+        .to_owned();
+
+    let en_url = format!("{CF_API}/accounts/{acc}/workers/scripts/{name}/subdomain");
+    let en_resp = client
+        .request(Method::POST, en_url)
+        .bearer_auth(token)
+        .json(&json!({ "enabled": true, "previews_enabled": false }))
+        .send()
+        .await
+        .map_err(|e| DeployError::Network(scrub_token(&e.to_string(), token)))?;
+    if !en_resp.status().is_success() {
+        let text = en_resp.text().await.unwrap_or_default();
+        return Err(DeployError::Refused(scrub_token(&text, token)));
+    }
+    Ok(format!("https://{name}.{subdomain}.workers.dev"))
 }
 
 pub async fn cf_upload_worker(
@@ -233,8 +301,16 @@ mod tests {
 
     #[test]
     fn detects_existing_v1_migration_tag() {
-        assert!(needs_initial_migration(404, &Value::Null));
-        assert!(needs_initial_migration(200, &json!({ "result": {} })));
-        assert!(!needs_initial_migration(200, &json!({ "result": { "migration_tag": "v1" } })));
+        assert_eq!(needs_initial_migration(404, &Value::Null).unwrap(), true);
+        assert!(needs_initial_migration(500, &Value::Null).is_err());
+        assert_eq!(needs_initial_migration(200, &json!({ "result": {} })).unwrap(), true);
+        assert_eq!(
+            needs_initial_migration(
+                200,
+                &json!({ "result": { "default_environment": { "script": { "migration_tag": "v1" } } } })
+            )
+            .unwrap(),
+            false
+        );
     }
 }

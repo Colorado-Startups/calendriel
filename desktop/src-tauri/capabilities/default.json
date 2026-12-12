@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Allow core Tauri event listening between main and Mirror Seal windows.",
+  "windows": ["main", "mirror-seal"],
+  "permissions": [
+    "core:default"
+  ]
+}

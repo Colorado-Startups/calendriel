@@ -106,7 +106,9 @@ async fn deploy_calendriel_worker(
     cloudflare::cf_upload_worker(&http, &token, &account_id, &clean_name, &worker_js, initial_migration)
         .await
         .map_err(|e| format!("{e:?}"))?;
-    Ok(format!("https://{clean_name}.workers.dev"))
+    cloudflare::cf_enable_workers_dev_subdomain(&http, &token, &account_id, &clean_name)
+        .await
+        .map_err(|e| format!("{e:?}"))
 }
 
 #[tauri::command]
