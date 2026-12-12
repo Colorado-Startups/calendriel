@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Calendriel Project Board (#36)
+    url: https://github.com/orgs/Colorado-Startups/projects/36
+    about: Track roadmap cards, bugs, and features visually
+  - name: Calendriel Wiki
+    url: https://github.com/Colorado-Startups/calendriel/wiki
+    about: Visual architecture and setup guide
