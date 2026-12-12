@@ -32,6 +32,23 @@ flowchart LR
 | Dual AI Desktop Pack | Tracked (`#4`) | Official MCP Registry OIDC, Claude Directory metadata, `.claude-plugin/`, local stdio setup MCP |
 | Canonical Desktop & Linux | Tracked (`#5`) | Tauri 2 Rust core, Mirror of Events 5-Quest HUD, free Linux `.AppImage` + `.deb` + Flatpak YAML |
 
+## Connect to Claude Code
+
+Add the hosted read-only Colorado Startups event server over Streamable HTTP:
+
+```bash
+claude mcp add --transport http calendriel https://coloradostartups.org/mcp/calendriel
+```
+
+Or run the local offline stdio servers from a checkout:
+
+```bash
+node mcp/stdio-server.ts
+node mcp/setup-server.ts
+```
+
+Verify the connection in Claude Code with `/mcp` or by asking for upcoming events in a Colorado region.
+
 ## Verify Locally
 
 ```bash

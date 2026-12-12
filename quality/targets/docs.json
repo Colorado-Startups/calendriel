@@ -55,6 +55,10 @@
           "doc": "plugins/calendriel/skills/calendriel/SKILL.md",
           "area": ["plugins/calendriel/.mcp.json", "mcp/", "worker/src/mcp.ts", "server.json"]
         },
+        {
+          "doc": "skills/calendriel/SKILL.md",
+          "area": ["mcp.json", "plugin.json", "mcp/", "worker/src/mcp.ts", "server.json"]
+        },
         { "doc": "**", "area": ["{dir}/"] }
       ]
     }
