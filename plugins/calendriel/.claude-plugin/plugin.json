@@ -1,0 +1,10 @@
+{
+  "name": "calendriel",
+  "version": "1.0.0",
+  "description": "Calendriel is an open-source AI agent project from Colorado Startups. Query upcoming community events or draft a local blueprint over read-only MCP.",
+  "author": {
+    "name": "Colorado Startups"
+  },
+  "repository": "https://github.com/Colorado-Startups/calendriel",
+  "license": "Apache-2.0"
+}

@@ -22,7 +22,7 @@ jobs:
         node tools/checks.ts
         node src/aggregate.ts --offline
         node scripts/emit-worker.ts
-        node --test "src/test/*.test.ts" "worker/test/*.test.ts"
+        node --test "src/test/*.test.ts" "worker/test/*.test.ts" "mcp/test/*.test.ts"
       standard: |
         npm ci --ignore-scripts
         npx tsc --noEmit
@@ -30,4 +30,4 @@ jobs:
         node tools/checks.ts
         node src/aggregate.ts --offline
         node scripts/emit-worker.ts
-        node --test "src/test/*.test.ts" "worker/test/*.test.ts"
+        node --test "src/test/*.test.ts" "worker/test/*.test.ts" "mcp/test/*.test.ts"

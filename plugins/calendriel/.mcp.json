@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "calendriel": {
+      "type": "http",
+      "url": "https://coloradostartups.org/mcp/calendriel"
+    }
+  }
+}
