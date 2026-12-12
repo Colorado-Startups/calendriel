@@ -1,0 +1,18 @@
+app-id: org.coloradostartups.Calendriel
+runtime: org.gnome.Platform
+runtime-version: "48"
+sdk: org.gnome.Sdk
+command: calendriel
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: calendriel
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 calendriel /app/bin/calendriel
+    sources:
+      - type: file
+        path: ../../desktop/src-tauri/target/release/calendriel

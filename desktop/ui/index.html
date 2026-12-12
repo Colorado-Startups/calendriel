@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calendriel | Mirror of Events Setup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Calendriel</h1>
+        <p class="meta">Topic &amp; region community calendar builder | Open-source Apache-2.0</p>
+      </div>
+      <div class="controls">
+        <button id="toggle-motion" type="button" class="btn-sm">Pause motion</button>
+        <button id="toggle-hud" type="button" class="btn-sm">Hide Mirror HUD</button>
+      </div>
+    </header>
+
+    <section id="mirror-hud" class="card hud" aria-label="Mirror of Events 5-Quest Setup">
+      <div class="hud-head">
+        <div>
+          <h2>Mirror of Events: 5-Quest Setup</h2>
+          <p class="meta" id="quest-summary">20% Endowed Progress (150 / 750 XP): Blueprint starter unlocked</p>
+        </div>
+        <span class="badge" id="xp-badge">150 / 750 XP</span>
+      </div>
+      <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="750" aria-valuenow="150" id="xp-bar">
+        <div class="xp-fill" id="xp-fill"></div>
+      </div>
+      <ol class="quests" id="quest-list">
+        <li class="quest done" data-quest="q1"><strong>1. Topic &amp; Region</strong><span>+150 XP</span></li>
+        <li class="quest" data-quest="q2"><strong>2. Noise Shield</strong><span>+150 XP</span></li>
+        <li class="quest" data-quest="q3"><strong>3. First-Party Feeds</strong><span>+150 XP</span></li>
+        <li class="quest" data-quest="q4"><strong>4. Edge Deploy ($0)</strong><span>+150 XP</span></li>
+        <li class="quest" data-quest="q5"><strong>5. 8 AI Desktops</strong><span>+150 XP</span></li>
+      </ol>
+      <svg class="fog-map" viewBox="0 0 600 96" role="img" aria-label="Constellation Fog Map">
+        <line x1="70" y1="48" x2="180" y2="48" stroke="#D6DAE8" stroke-width="2" />
+        <line x1="180" y1="48" x2="300" y2="48" stroke="#D6DAE8" stroke-width="2" />
+        <line x1="300" y1="48" x2="420" y2="48" stroke="#D6DAE8" stroke-width="2" />
+        <line x1="420" y1="48" x2="530" y2="48" stroke="#D6DAE8" stroke-width="2" />
+        <circle id="star-q1" cx="70" cy="48" r="14" fill="#FFD100" stroke="#001970" stroke-width="2" />
+        <circle id="star-q2" cx="180" cy="48" r="14" fill="#F2F4F8" stroke="#001970" stroke-width="2" />
+        <circle id="star-q3" cx="300" cy="48" r="14" fill="#F2F4F8" stroke="#001970" stroke-width="2" />
+        <circle id="star-q4" cx="420" cy="48" r="14" fill="#F2F4F8" stroke="#001970" stroke-width="2" />
+        <circle id="star-q5" cx="530" cy="48" r="14" fill="#F2F4F8" stroke="#001970" stroke-width="2" />
+      </svg>
+    </section>
+
+    <section class="card grid">
+      <div>
+        <h2>Step 1: Community Blueprint</h2>
+        <label>Community Name <input id="in-community" value="Colorado Startups Events"></label>
+        <label>Topic Keywords <input id="in-topic" value="startups, founders, venture, pitch, AI"></label>
+        <label>Regions (comma separated) <input id="in-regions" value="Photon Mountain, Space Peak, Fusion Canyon, Statewide"></label>
+        <button id="btn-preview-bp" type="button" class="btn">Preview blueprints/calendriel.yaml</button>
+      </div>
+      <div>
+        <h3>Generated YAML Preview</h3>
+        <pre id="bp-preview" class="code">Click Preview to generate YAML...</pre>
+      </div>
+    </section>
+
+    <section class="card grid">
+      <div>
+        <h2>Step 2: Balatro-Style Noise Shield Card Boss</h2>
+        <p class="meta">Test how strict relevance multipliers deflect crypto webinars and discount spam before anything hits your Worker.</p>
+        <button id="btn-boss" type="button" class="btn">Play Noise Shield Test</button>
+        <p id="boss-result" class="meta"></p>
+      </div>
+      <div>
+        <h2>Step 4 &amp; 5: Edge Seal &amp; 8 AI Desktops</h2>
+        <label>Worker Base URL <input id="in-mcp-url" value="https://calendriel.example.org/mcp"></label>
+        <div class="controls">
+          <button id="btn-open-seal" type="button" class="btn">Open Mirror Seal</button>
+          <button id="btn-gen-bundle" type="button" class="btn-sm">Export 8 AI Client Configs</button>
+        </div>
+        <ul id="client-list" class="meta"></ul>
+      </div>
+    </section>
+
+    <footer class="meta">
+      Calendriel is an open-source AI agent project from Colorado Startups. Self-hosted on your own Cloudflare Free tier and GitHub repo.
+    </footer>
+  </main>
+  <script src="mirror.js"></script>
+</body>
+</html>
