@@ -60,7 +60,7 @@ jobs:
       - name: Collect bundles and SHA256SUMS
         run: |
           mkdir -p dist/linux
-          find desktop/src-tauri/target/release/bundle -type f \( -name '*.deb' -o -name '*.AppImage' \) -exec cp {} dist/linux/ \;
+          find desktop/src-tauri/target/release/bundle -type f \( -path '*/deb/*.deb' -o -path '*/appimage/Calendriel*.AppImage' \) -exec cp {} dist/linux/ \;
           cp desktop/flatpak/org.coloradostartups.Calendriel.yml dist/linux/
           cd dist/linux
           sha256sum * > SHA256SUMS
