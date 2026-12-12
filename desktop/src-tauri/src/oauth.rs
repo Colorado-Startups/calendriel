@@ -113,34 +113,43 @@ pub async fn wait_for_callback(
     listener: TcpListener,
     expected_state: &str,
 ) -> Result<LoopbackCallback, String> {
-    let (mut stream, _) = tokio::time::timeout(
-        std::time::Duration::from_secs(180),
-        listener.accept(),
-    )
+    tokio::time::timeout(std::time::Duration::from_secs(180), async {
+        loop {
+            let (mut stream, _) = listener
+                .accept()
+                .await
+                .map_err(|e| format!("loopback accept failed: {e}"))?;
+            let mut buf = [0u8; 4096];
+            let n = stream
+                .read(&mut buf)
+                .await
+                .map_err(|e| format!("failed to read OAuth callback: {e}"))?;
+            let raw = String::from_utf8_lossy(&buf[..n]);
+            let first_line = raw.lines().next().unwrap_or("");
+            let target = first_line.split_whitespace().nth(1).unwrap_or("");
+            if target == "/favicon.ico" {
+                let _ = stream
+                    .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    .await;
+                continue;
+            }
+            let parsed = parse_callback_query(first_line, expected_state);
+            let html = if parsed.is_ok() {
+                "<!doctype html><html><body style=\"font-family:system-ui;padding:2rem;color:#001970\"><h1>Connected to Calendriel</h1><p>You can close this tab and return to the app.</p></body></html>"
+            } else {
+                "<!doctype html><html><body style=\"font-family:system-ui;padding:2rem;color:#001970\"><h1>Authorization Cancelled</h1><p>Return to Calendriel for details.</p></body></html>"
+            };
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                html.len(),
+                html
+            );
+            let _ = stream.write_all(resp.as_bytes()).await;
+            return parsed;
+        }
+    })
     .await
     .map_err(|_| String::from("Cloudflare OAuth sign-in timed out after 3 minutes"))?
-    .map_err(|e| format!("loopback accept failed: {e}"))?;
-
-    let mut buf = [0u8; 4096];
-    let n = stream
-        .read(&mut buf)
-        .await
-        .map_err(|e| format!("failed to read OAuth callback: {e}"))?;
-    let raw = String::from_utf8_lossy(&buf[..n]);
-    let first_line = raw.lines().next().unwrap_or("");
-    let parsed = parse_callback_query(first_line, expected_state);
-    let html = if parsed.is_ok() {
-        "<!doctype html><html><body style=\"font-family:system-ui;padding:2rem;color:#001970\"><h1>Connected to Calendriel</h1><p>You can close this tab and return to the app.</p></body></html>"
-    } else {
-        "<!doctype html><html><body style=\"font-family:system-ui;padding:2rem;color:#001970\"><h1>Authorization Cancelled</h1><p>Return to Calendriel for details.</p></body></html>"
-    };
-    let resp = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-        html.len(),
-        html
-    );
-    let _ = stream.write_all(resp.as_bytes()).await;
-    parsed
 }
 
 #[cfg(test)]

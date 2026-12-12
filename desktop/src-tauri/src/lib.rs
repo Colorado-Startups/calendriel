@@ -7,7 +7,7 @@ pub mod github;
 pub mod oauth;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 use bundle::{ClientSnippet, build_client_bundle};
@@ -99,10 +99,24 @@ async fn deploy_calendriel_worker(
         }
     };
     let http = reqwest::Client::new();
-    cloudflare::cf_upload_worker(&http, &token, &account_id, &clean_name, &worker_js, true)
+    let initial_migration =
+        cloudflare::cf_needs_initial_migration(&http, &token, &account_id, &clean_name)
+            .await
+            .map_err(|e| format!("{e:?}"))?;
+    cloudflare::cf_upload_worker(&http, &token, &account_id, &clean_name, &worker_js, initial_migration)
         .await
         .map_err(|e| format!("{e:?}"))?;
     Ok(format!("https://{clean_name}.workers.dev"))
+}
+
+#[tauri::command]
+fn confirm_mirror_seal(app: AppHandle) -> Result<(), String> {
+    app.emit("mirror-seal-approved", true)
+        .map_err(|e| format!("failed to emit seal approval: {e}"))?;
+    if let Some(win) = app.get_webview_window("mirror-seal") {
+        let _ = win.close();
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -132,7 +146,8 @@ pub fn run() {
             generate_ai_bundle_command,
             start_cloudflare_pkce,
             deploy_calendriel_worker,
-            open_mirror_seal_dialog
+            open_mirror_seal_dialog,
+            confirm_mirror_seal
         ])
         .run(tauri::generate_context!())
         .expect("error while running Calendriel");

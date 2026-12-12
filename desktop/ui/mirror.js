@@ -83,11 +83,26 @@
     var url = document.getElementById("in-mcp-url").value;
     invokeTauri("generate_ai_bundle_command", { mcpUrl: url, slug: "calendriel" }).then(function (items) {
       var ul = document.getElementById("client-list");
-      ul.innerHTML = items.map(function (c) { return "<li>" + c.name + ": <code>" + c.filename + "</code></li>"; }).join("");
+      ul.replaceChildren();
+      items.forEach(function (c) {
+        var li = document.createElement("li");
+        li.appendChild(document.createTextNode(c.name + ": "));
+        var code = document.createElement("code");
+        code.textContent = c.filename;
+        li.appendChild(code);
+        ul.appendChild(li);
+      });
       done.q5 = true;
       updateHud();
     }).catch(function () {});
   });
+
+  if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.listen === "function") {
+    window.__TAURI__.event.listen("mirror-seal-approved", function () {
+      done.q4 = true;
+      updateHud();
+    });
+  }
 
   applyPrefs();
   updateHud();

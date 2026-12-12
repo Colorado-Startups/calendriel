@@ -132,6 +132,44 @@ pub async fn cf_list_accounts(client: &reqwest::Client, token: &str) -> Result<V
     Ok(list)
 }
 
+pub fn needs_initial_migration(status: u16, settings_body: &Value) -> bool {
+    if status == 404 {
+        return true;
+    }
+    let tag = settings_body
+        .get("result")
+        .and_then(|r| r.get("migration_tag"))
+        .and_then(|t| t.as_str())
+        .unwrap_or("");
+    tag != "v1"
+}
+
+pub async fn cf_needs_initial_migration(
+    client: &reqwest::Client,
+    token: &str,
+    account_id: &str,
+    script_name: &str,
+) -> Result<bool, DeployError> {
+    let acc = validate_account_id(account_id)?;
+    let name = validate_script_name(script_name)?;
+    let url = format!("{CF_API}/accounts/{acc}/workers/scripts/{name}/settings");
+    let resp = client
+        .request(Method::GET, url)
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|e| DeployError::Network(scrub_token(&e.to_string(), token)))?;
+    let status = resp.status().as_u16();
+    if status == 401 {
+        return Err(DeployError::Expired);
+    }
+    if status == 403 {
+        return Err(DeployError::NoAccess);
+    }
+    let val: Value = resp.json().await.unwrap_or(Value::Null);
+    Ok(needs_initial_migration(status, &val))
+}
+
 pub async fn cf_upload_worker(
     client: &reqwest::Client,
     token: &str,
@@ -191,5 +229,12 @@ mod tests {
         assert!(validate_script_name("-bad").is_err());
         assert!(validate_account_id("0123456789abcdef0123456789abcdef").is_ok());
         assert!(validate_account_id("short").is_err());
+    }
+
+    #[test]
+    fn detects_existing_v1_migration_tag() {
+        assert!(needs_initial_migration(404, &Value::Null));
+        assert!(needs_initial_migration(200, &json!({ "result": {} })));
+        assert!(!needs_initial_migration(200, &json!({ "result": { "migration_tag": "v1" } })));
     }
 }
