@@ -1,0 +1,8 @@
+:root { color-scheme: light only; }
+body { margin: 0; background: #FFFFFF; color: #001970; font: 15px/1.5 system-ui, sans-serif; }
+.seal { padding: 1.25rem; }
+.box { background: #F2F4F8; border: 1px solid #D6DAE8; border-radius: 10px; padding: .85rem; margin: 1rem 0; font-size: .9rem; }
+.meta { color: #384C8F; font-size: .9rem; }
+.actions { display: flex; gap: .6rem; margin-top: 1rem; }
+.btn { background: #FFD100; color: #001970; border: 1px solid #001970; border-radius: 8px; padding: .5rem 1rem; font-weight: 700; cursor: pointer; }
+.btn-sm { background: #FFFFFF; color: #001970; border: 1px solid #D6DAE8; border-radius: 8px; padding: .5rem 1rem; font-weight: 600; cursor: pointer; }

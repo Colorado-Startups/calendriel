@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Calendriel",
+  "version": "1.0.0",
+  "identifier": "org.coloradostartups.calendriel",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Calendriel",
+        "url": "index.html",
+        "width": 1160,
+        "height": 800,
+        "minWidth": 420,
+        "minHeight": 500
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage"],
+    "publisher": "Colorado Startups",
+    "copyright": "Copyright 2026 Colorado Startups, LTD.",
+    "category": "Utility",
+    "shortDescription": "Open-source event calendar setup app paired with $0 Cloudflare Edge /mcp",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

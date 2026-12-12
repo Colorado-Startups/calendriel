@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mirror Seal Confirmation</title>
+  <link rel="stylesheet" href="approve.css">
+</head>
+<body>
+  <main class="seal">
+    <h1>Mirror Seal Confirmation</h1>
+    <p>Calendriel never deploys, commits secrets, or writes feeds until you click Approve here.</p>
+    <div class="box">
+      <div><strong>Target:</strong> $0 Cloudflare Free Worker + CalendrielMirror SQLite DO</div>
+      <div><strong>Boundary:</strong> Public feeds only; SYNC_WEBHOOK_SECRET stays in OS Keyring &amp; GitHub Secrets</div>
+    </div>
+    <p id="seal-status" class="meta">Waiting for your explicit decision.</p>
+    <div class="actions">
+      <button id="btn-approve" type="button" class="btn">Approve &amp; Deploy</button>
+      <button id="btn-cancel" type="button" class="btn-sm">Cancel</button>
+    </div>
+  </main>
+  <script src="approve.js"></script>
+</body>
+</html>
