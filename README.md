@@ -15,10 +15,10 @@ Open-source topic-and-region event calendar builder running 100% inside **three 
 ```mermaid
 flowchart LR
   CFG["1. blueprints/calendriel.yaml<br/>Topic + Region + Noise Shield"] --> HARV["2. GitHub Actions 6h Harvest<br/>ICS + RSS + JSON-LD (Strict TS)"]
-  HARV -->|"HMAC-SHA256 /api/sync"| EDGE["3. Buyer $0 Cloudflare Edge<br/>Worker + SQLite Durable Object"]
+  HARV -->|"HMAC-SHA256 /api/sync"| EDGE["3. Self-Hosted $0 Cloudflare Edge<br/>Worker + SQLite Durable Object"]
   EDGE --> WEB["Brand Navy Web Calendar + .ics + RSS"]
   EDGE --> MCP["4. Streamable HTTP /mcp (2026-07-28)<br/>8 Allowed AI Desktop Apps"]
-  OSS["5. Free Linux Desktop + Store Companion"] --> CFG
+  OSS["5. Free Linux Desktop App"] --> CFG
 ```
 
 ## Capabilities

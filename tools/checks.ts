@@ -80,6 +80,21 @@ function findPrivateKeys(node: unknown, where: string): string[] {
   return out;
 }
 
+function decodeText(raw: Buffer, rel: string): string | null {
+  if (raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe) {
+    return raw.subarray(2).toString("utf16le");
+  }
+  if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
+    const swapped = Buffer.from(raw.subarray(2));
+    swapped.swap16();
+    return swapped.toString("utf16le");
+  }
+  if (!rel.endsWith(".json") && raw.subarray(0, 8000).includes(0)) {
+    return null;
+  }
+  return raw.toString("utf8");
+}
+
 export function checkTree(root: string): string[] {
   const findings: string[] = [];
   for (const rel of listFiles(root)) {
@@ -99,9 +114,8 @@ export function checkTree(root: string): string[] {
     if (!stat.isFile()) continue;
 
     const raw = fs.readFileSync(fullPath);
-    if (raw.subarray(0, 8000).includes(0)) continue;
-
-    const text = raw.toString("utf8");
+    const text = decodeText(raw, rel);
+    if (text === null) continue;
     if (rel.endsWith(".json")) {
       try {
         const parsed: unknown = JSON.parse(text);

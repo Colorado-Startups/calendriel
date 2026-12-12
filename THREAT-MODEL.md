@@ -4,7 +4,7 @@
 flowchart LR
   IN["Untrusted Public Feeds<br/>ICS / RSS / Atom / JSON-LD"] --> FILTER["Harvester & Noise Shield<br/>(Strict URL + Text Escaping)"]
   FILTER --> SYNC["6h sync.yml -> HMAC-SHA256<br/>Constant-Time Verify"]
-  SYNC --> EDGE["Buyer $0 Cloudflare Worker + SQLite DO<br/>('self' CSP, Zero Cookies)"]
+  SYNC --> EDGE["Self-Hosted $0 Cloudflare Worker + SQLite DO<br/>('self' CSP, Zero Cookies)"]
   EDGE --> MCP["Read-Only /mcp (2026-07-28)<br/>(No Auth Token Exposure)"]
   APP["Canonical Tauri 2 Desktop<br/>(Ephemeral 127.0.0.1:0 PKCE + NSSavePanel ZIP)"] --> EDGE
 ```
