@@ -37,9 +37,10 @@ fn generate_ai_bundle_command(mcp_url: String, slug: String) -> Result<Vec<Clien
 
 #[tauri::command]
 async fn start_cloudflare_pkce(app: AppHandle, client_id: String) -> Result<Vec<CloudflareAccount>, String> {
+    let cid = oauth::resolve_client_id(&client_id);
     let pkce = oauth::create_pkce_challenge()?;
     let (listener, redirect_uri) = oauth::bind_loopback().await?;
-    let auth_url = oauth::build_authorize_url(&client_id, &redirect_uri, &pkce)?;
+    let auth_url = oauth::build_authorize_url(cid, &redirect_uri, &pkce)?;
     app.opener()
         .open_url(&auth_url, None::<&str>)
         .map_err(|e| format!("failed to launch browser for Cloudflare OAuth: {e}"))?;
@@ -49,7 +50,7 @@ async fn start_cloudflare_pkce(app: AppHandle, client_id: String) -> Result<Vec<
         .post(oauth::DEFAULT_CF_TOKEN_URL)
         .form(&[
             ("grant_type", "authorization_code"),
-            ("client_id", client_id.trim()),
+            ("client_id", cid),
             ("code", cb.code.as_str()),
             ("redirect_uri", redirect_uri.as_str()),
             ("code_verifier", pkce.verifier.as_str()),
