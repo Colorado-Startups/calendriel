@@ -21,11 +21,13 @@ jobs:
         node tools/checks.ts --self-test
         node tools/checks.ts
         node src/aggregate.ts --offline
-        node --test "src/test/*.test.ts"
+        node scripts/emit-worker.ts
+        node --test "src/test/*.test.ts" "worker/test/*.test.ts"
       standard: |
         npm ci --ignore-scripts
         npx tsc --noEmit
         node tools/checks.ts --self-test
         node tools/checks.ts
         node src/aggregate.ts --offline
-        node --test "src/test/*.test.ts"
+        node scripts/emit-worker.ts
+        node --test "src/test/*.test.ts" "worker/test/*.test.ts"
