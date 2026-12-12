@@ -77,6 +77,21 @@ function asText(obj: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }] };
 }
 
+function yamlScalar(text: string): string {
+  const clean = text.replace(/[\r\n]+/g, " ").trim().replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return `"${clean}"`;
+}
+
+function validTimeZone(raw: string): string {
+  const candidate = raw.replace(/[\r\n]+/g, "").trim() || "America/Denver";
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: candidate });
+    return candidate;
+  } catch {
+    return "America/Denver";
+  }
+}
+
 export async function handleSetupTool(
   name: string,
   args: Record<string, unknown>,
@@ -84,31 +99,35 @@ export async function handleSetupTool(
 ): Promise<{ content: Array<{ type: "text"; text: string }>; isError?: boolean }> {
   switch (name) {
     case "propose_blueprint": {
-      const community = String(args.community ?? "").trim();
-      const topic = String(args.topic ?? "").trim();
+      const community = String(args.community ?? "").replace(/[\r\n]+/g, " ").trim();
+      const topic = String(args.topic ?? "").replace(/[\r\n]+/g, " ").trim();
       if (!community || !topic) {
         return { content: [{ type: "text", text: "community and topic are required" }], isError: true };
       }
-      const timeZone = String(args.timeZone ?? "America/Denver").trim() || "America/Denver";
+      const timeZone = validTimeZone(String(args.timeZone ?? "America/Denver"));
       const slug = slugify(community);
       const rawRegions = Array.isArray(args.regions) && args.regions.length > 0 ? args.regions.map(String) : ["Statewide"];
-      const subRegions = rawRegions.map((label) => ({ slug: slugify(label), label: label.trim() || "Region" }));
+      const subRegions = rawRegions.map((label) => {
+        const cleanLabel = label.replace(/[\r\n]+/g, " ").trim() || "Region";
+        return { slug: slugify(cleanLabel), label: cleanLabel };
+      });
       const yaml = [
         `schema: colorado-startups.calendriel/v1`,
-        `name: ${community}`,
+        `name: ${yamlScalar(community)}`,
         `slug: ${slug}`,
-        `disclosure: Calendriel is an open-source AI agent project from Colorado Startups.`,
+        `disclosure: "Calendriel is an open-source AI agent project from Colorado Startups."`,
         `community:`,
-        `  name: ${community}`,
-        `  topic: ${topic}`,
-        `  time_zone: ${timeZone}`,
+        `  name: ${yamlScalar(community)}`,
+        `  topic: ${yamlScalar(topic)}`,
+        `  time_zone: ${yamlScalar(timeZone)}`,
         `  window_days: 90`,
         `  refresh_cron: "0 */6 * * *"`,
         `geography:`,
         `  sub_regions:`,
-        ...subRegions.map((r) => `    - slug: ${r.slug}\n      label: ${r.label}\n      cities: []`),
+        ...subRegions.map((r) => `    - slug: ${r.slug}\n      label: ${yamlScalar(r.label)}\n      cities: []`),
       ].join("\n");
-      return asText({ readOnly: true, slug, subRegions, yaml });
+      const parsed = parseBlueprintYaml(yaml);
+      return asText({ readOnly: true, slug: parsed.slug, subRegions: parsed.geography.sub_regions, yaml });
     }
     case "discover_local_feeds": {
       const filterRegion = String(args.region ?? "").trim();
@@ -193,9 +212,18 @@ export async function handleSetupJsonRpc(rawLine: string, rootDir = ROOT): Promi
       return JSON.stringify({ jsonrpc: "2.0", id, result: { tools: SETUP_TOOLS } });
     case "tools/call": {
       const toolName = typeof params.name === "string" ? params.name : "";
-      const toolArgs = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
-      const result = await handleSetupTool(toolName, toolArgs, rootDir);
-      return JSON.stringify({ jsonrpc: "2.0", id, result });
+      const toolArgs = (params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {}) as Record<string, unknown>;
+      try {
+        const result = await handleSetupTool(toolName, toolArgs, rootDir);
+        return JSON.stringify({ jsonrpc: "2.0", id, result });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "setup tool execution failed";
+        return JSON.stringify({
+          jsonrpc: "2.0",
+          id,
+          result: { content: [{ type: "text", text: msg }], isError: true },
+        });
+      }
     }
     default:
       if (id === undefined) return null;
@@ -205,10 +233,17 @@ export async function handleSetupJsonRpc(rawLine: string, rootDir = ROOT): Promi
 
 async function main(): Promise<void> {
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  let chain: Promise<void> = Promise.resolve();
   rl.on("line", (line) => {
-    void handleSetupJsonRpc(line).then((reply) => {
-      if (reply !== null) process.stdout.write(`${reply}\n`);
-    });
+    chain = chain
+      .then(async () => {
+        const reply = await handleSetupJsonRpc(line);
+        if (reply !== null) process.stdout.write(`${reply}\n`);
+      })
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : "stdio error";
+        process.stderr.write(`calendriel-setup: ${msg}\n`);
+      });
   });
 }
 

@@ -12,7 +12,7 @@ description: Query community events or draft a topic and region calendar bluepri
 Connect any of the eight supported AI desktop clients (`Claude`, `OpenCode`, `Devin`, `Zed`, `Goose`, `Copilot`, `Gemini`, `Antigravity`) to your Worker URL:
 
 - Endpoint: `https://<your-worker>.workers.dev/mcp` (or `https://coloradostartups.org/mcp/calendriel` for Colorado Startups)
-- Server card: `<endpoint>/server-card`
+- Server card: `https://<your-worker>.workers.dev/mcp/server-card` (or `https://coloradostartups.org/mcp/calendriel/server-card`)
 - Tools: `search_events`, `this_week`, `events_by_region`, `calendar_subscribe_links`, `event_details`, `suggest_source_issue`
 
 ## Local Open-Source Stdio Servers

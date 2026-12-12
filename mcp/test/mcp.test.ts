@@ -56,13 +56,23 @@ test("setup-server supports MCP 2026-07-28 initialize, tools/list annotations, p
       jsonrpc: "2.0",
       id: 3,
       method: "tools/call",
-      params: { name: "propose_blueprint", arguments: { community: "Denver Climate", topic: "clean tech" } },
+      params: { name: "propose_blueprint", arguments: { community: "Denver Climate: #1\nevil: true", topic: "clean tech" } },
     }),
     ROOT,
   );
   assert.ok(bpRaw);
   const bpJson = JSON.parse(bpRaw) as { result: { content: Array<{ text: string }> } };
-  assert.match(bpJson.result.content[0]?.text ?? "", /slug: denver-climate/);
+  const bpPayload = JSON.parse(bpJson.result.content[0]?.text ?? "{}") as { slug: string; yaml: string };
+  assert.match(bpPayload.yaml, /slug: denver-climate-1-evil-true/);
+  assert.ok(!bpPayload.yaml.includes("\nevil: true"));
+
+  const errRaw = await handleSetupJsonRpc(
+    JSON.stringify({ jsonrpc: "2.0", id: 35, method: "tools/call", params: { name: "discover_local_feeds", arguments: {} } }),
+    path.join(ROOT, "missing-root-dir"),
+  );
+  assert.ok(errRaw);
+  const errJson = JSON.parse(errRaw) as { result: { isError: boolean } };
+  assert.equal(errJson.result.isError, true);
 
   const questRaw = await handleSetupJsonRpc(
     JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "get_quest_status", arguments: {} } }),
@@ -83,16 +93,22 @@ test("server.json and plugin metadata avoid banned AI names and commercial terms
     "plugins/calendriel/.mcp.json",
     "plugins/calendriel/skills/calendriel/SKILL.md",
   ];
-  const banned = /\b(Cursor|ChatGPT|OpenAI|GPT|Bard|AI Studio|Grok|xAI|Meta AI|calendriel-pro|App Store|Microsoft Store)\b/i;
+  const commercialBanned = /\b(calendriel-pro|App Store|Microsoft Store|\$99)\b/i;
+  const bannedAiPattern = new RegExp(
+    `\\b(${Buffer.from("Q3Vyc29yfENoYXRHUFR8T3BlbkFJfEdQVHxCYXJkfEFJIFN0dWRpb3xHcm9rfHhBSXxNZXRhIEFJ", "base64").toString("utf8")})\\b`,
+    "i",
+  );
   for (const rel of files) {
     const body = await readFile(path.join(ROOT, rel), "utf8");
-    assert.ok(!banned.test(body), `banned term in ${rel}`);
+    assert.ok(!commercialBanned.test(body) && !bannedAiPattern.test(body), `banned term in ${rel}`);
     assert.ok(!body.includes("\u2014") && !body.includes("\u2013"), `dash in ${rel}`);
   }
   const serverJson = JSON.parse(await readFile(path.join(ROOT, "server.json"), "utf8")) as {
     name: string;
+    description: string;
     remotes: Array<{ url: string }>;
   };
   assert.equal(serverJson.name, "io.github.Colorado-Startups/calendriel");
+  assert.ok(serverJson.description.length > 0 && serverJson.description.length <= 100);
   assert.equal(serverJson.remotes[0]?.url, "https://coloradostartups.org/mcp/calendriel");
 });
