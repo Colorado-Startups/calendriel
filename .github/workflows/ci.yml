@@ -20,8 +20,12 @@ jobs:
       short: |
         node tools/checks.ts --self-test
         node tools/checks.ts
+        node src/aggregate.ts --offline
+        node --test "src/test/*.test.ts"
       standard: |
         npm ci --ignore-scripts
         npx tsc --noEmit
         node tools/checks.ts --self-test
         node tools/checks.ts
+        node src/aggregate.ts --offline
+        node --test "src/test/*.test.ts"

@@ -1,0 +1,16 @@
+# Example feed registry for Calendriel blueprint builds.
+- id: example-builders-ics
+  name: Example Builders Meetup
+  kind: ics
+  url: https://example.org/events
+  region: metro-core
+  trusted_org: true
+  default_category: community
+
+- id: example-ai-rss
+  name: Example AI Guild RSS
+  kind: rss
+  url: https://example.org/rss
+  region: statewide
+  trusted_org: false
+  default_category: tech

@@ -1,0 +1,46 @@
+{
+  "events": [
+    {
+      "id": "sample:denver-demo-night",
+      "title": "Denver AI Founders Demo Night",
+      "start": "2026-12-18T18:00:00-07:00",
+      "end": "2026-12-18T20:30:00-07:00",
+      "location": "1644 Platte St, Denver, CO 80202",
+      "url": "https://example.org/events/denver-demo-night",
+      "description": "Founders demo live prototypes to local investors and builders.",
+      "inPerson": true,
+      "organizer": "Example Builders Meetup",
+      "source_name": "Example Builders Meetup",
+      "category": "demo",
+      "region": "metro-core"
+    },
+    {
+      "id": "sample:boulder-open-coffee",
+      "title": "Boulder Startup Open Coffee",
+      "start": "2026-12-22T08:30:00-07:00",
+      "end": "2026-12-22T09:30:00-07:00",
+      "location": "Boulder, CO 80302",
+      "url": "https://example.org/events/boulder-open-coffee",
+      "description": "Weekly founder coffee and startup pitch feedback.",
+      "inPerson": true,
+      "organizer": "Example Builders Meetup",
+      "source_name": "Example Builders Meetup",
+      "category": "coffee",
+      "region": "metro-core"
+    },
+    {
+      "id": "sample:statewide-pitch-office-hours",
+      "title": "Statewide Venture Office Hours",
+      "start": "2026-12-29T12:00:00-07:00",
+      "end": "2026-12-29T13:00:00-07:00",
+      "location": "Online",
+      "url": "https://example.org/events/venture-office-hours",
+      "description": "Virtual Q&A on seed fundraising and product discovery.",
+      "inPerson": false,
+      "organizer": "Example Builders Meetup",
+      "source_name": "Example Builders Meetup",
+      "category": "investor",
+      "region": "statewide"
+    }
+  ]
+}
