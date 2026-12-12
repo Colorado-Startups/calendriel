@@ -1,0 +1,73 @@
+name: sync
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Verify gates and offline build
+        run: |
+          node tools/checks.ts
+          node src/aggregate.ts --offline
+          node --test "src/test/*.test.ts"
+
+      - name: Run live harvest
+        run: node src/aggregate.ts
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: calendriel-dist
+          path: dist/
+          retention-days: 7
+
+      - name: Push HMAC snapshot to Cloudflare Edge DO
+        if: vars.CALENDRIEL_SYNC_URL != ''
+        env:
+          SYNC_URL: ${{ vars.CALENDRIEL_SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_WEBHOOK_SECRET }}
+        run: |
+          node --input-type=module -e '
+            import { createHmac } from "node:crypto";
+            import fs from "node:fs";
+            const base = (process.env.SYNC_URL || "").replace(/\/+$/, "");
+            const secret = process.env.SYNC_SECRET || "";
+            if (!base) process.exit(0);
+            if (!secret) throw new Error("CALENDRIEL_SYNC_URL is set but SYNC_WEBHOOK_SECRET is missing");
+            if (new URL(base).protocol !== "https:") throw new Error("CALENDRIEL_SYNC_URL must use https:");
+            const body = fs.readFileSync("dist/events.json", "utf8");
+            const ts = String(Math.floor(Date.now() / 1000));
+            const sig = createHmac("sha256", secret).update(`${ts}.${body}`).digest("hex");
+            const res = await fetch(`${base}/api/sync`, {
+              method: "POST",
+              signal: AbortSignal.timeout(30_000),
+              headers: {
+                "Content-Type": "application/json",
+                "X-Calendriel-Timestamp": ts,
+                "X-Calendriel-Signature": `sha256=${sig}`,
+              },
+              body,
+            });
+            if (!res.ok) throw new Error(`sync push failed: HTTP ${res.status}`);
+            console.log(`sync push ok: HTTP ${res.status}`);
+          '
