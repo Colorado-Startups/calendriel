@@ -52,15 +52,15 @@ jobs:
             import fs from "node:fs";
             const base = (process.env.SYNC_URL || "").replace(/\/+$/, "");
             const secret = process.env.SYNC_SECRET || "";
-            if (!base || !secret) {
-              console.log("sync push skipped: missing URL or SYNC_WEBHOOK_SECRET");
-              process.exit(0);
-            }
+            if (!base) process.exit(0);
+            if (!secret) throw new Error("CALENDRIEL_SYNC_URL is set but SYNC_WEBHOOK_SECRET is missing");
+            if (new URL(base).protocol !== "https:") throw new Error("CALENDRIEL_SYNC_URL must use https:");
             const body = fs.readFileSync("dist/events.json", "utf8");
             const ts = String(Math.floor(Date.now() / 1000));
             const sig = createHmac("sha256", secret).update(`${ts}.${body}`).digest("hex");
             const res = await fetch(`${base}/api/sync`, {
               method: "POST",
+              signal: AbortSignal.timeout(30_000),
               headers: {
                 "Content-Type": "application/json",
                 "X-Calendriel-Timestamp": ts,

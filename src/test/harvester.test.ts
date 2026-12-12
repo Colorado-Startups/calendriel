@@ -116,15 +116,24 @@ test("rss-parser and jsonld-parser extract multi-format events and pass relevanc
   assert.equal(rssFiltered.accepted.length, 1);
   assert.equal(rssFiltered.blockedCount, 1);
 
-  const html = `<html><head><script type="application/ld+json">${JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: "Boulder Founder Hackathon",
-    startDate: "2026-12-19T09:00:00-07:00",
-    endDate: "2026-12-19T18:00:00-07:00",
-    url: "https://example.org/hack",
-    location: { "@type": "Place", name: "Galvanize", address: { addressLocality: "Boulder", addressRegion: "CO" } },
-  })}</script></head></html>`;
+  const html = `<html><head><script type="application/ld+json">${JSON.stringify([
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: "Boulder Founder Hackathon",
+      startDate: "2026-12-19",
+      url: "https://example.org/hack",
+      location: { "@type": "Place", name: "Galvanize", address: { addressLocality: "Boulder", addressRegion: "CO" } },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: "Cancelled Boulder Pitch",
+      eventStatus: "https://schema.org/EventCancelled",
+      startDate: "2026-12-20T18:00:00-07:00",
+      location: { "@type": "Place", name: "Boulder, CO" },
+    },
+  ])}</script></head></html>`;
   const jsonLdSource: EventSource = {
     id: "ld-test",
     name: "Test Web",

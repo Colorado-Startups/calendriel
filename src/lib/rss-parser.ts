@@ -1,4 +1,6 @@
-import { cleanText, cleanUrl } from "./ics-parser.ts";
+import { cleanText, cleanUrl, zonedToUtc } from "./ics-parser.ts";
+
+const DAY = 86_400_000;
 
 export interface ParsedFeedEvent {
   uid: string;
@@ -37,12 +39,14 @@ function atomLink(xml: string): string {
   return tagText(xml, "link");
 }
 
-function parseEntryDate(raw: string): { iso: string; allDay: boolean; utc: number } | null {
+function parseEntryDate(raw: string, tz: string, isEnd = false): { iso: string; allDay: boolean; utc: number } | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    const utc = Date.parse(`${trimmed}T00:00:00Z`);
-    return Number.isNaN(utc) ? null : { iso: trimmed, allDay: true, utc };
+    const base = Date.parse(`${trimmed}T00:00:00Z`);
+    if (Number.isNaN(base)) return null;
+    const utc = zonedToUtc(isEnd ? base + DAY : base, tz);
+    return { iso: trimmed, allDay: true, utc };
   }
   const utc = Date.parse(trimmed);
   if (Number.isNaN(utc)) return null;
@@ -51,8 +55,9 @@ function parseEntryDate(raw: string): { iso: string; allDay: boolean; utc: numbe
 
 export function parseRssOrAtom(
   xml: string,
-  window: { fromMs: number; toMs: number },
+  window: { fromMs: number; toMs: number; timeZone?: string },
 ): ParsedFeedEvent[] {
+  const tz = window.timeZone ?? "America/Denver";
   const blocks: string[] = [];
   for (const m of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
     blocks.push(m[1] ?? "");
@@ -71,12 +76,14 @@ export function parseRssOrAtom(
       tagText(block, "published") ||
       tagText(block, "pubDate") ||
       tagText(block, "updated");
-    const parsedStart = parseEntryDate(rawStart);
+    const parsedStart = parseEntryDate(rawStart, tz, false);
     if (!parsedStart) continue;
 
     const rawEnd = tagText(block, "ev:enddate") || tagText(block, "dtend");
-    const parsedEnd = rawEnd ? parseEntryDate(rawEnd) : null;
-    const endUtc = parsedEnd ? parsedEnd.utc : parsedStart.utc;
+    const parsedEnd = rawEnd ? parseEntryDate(rawEnd, tz, true) : null;
+    const endUtc = parsedEnd
+      ? parsedEnd.utc
+      : (parsedStart.allDay ? zonedToUtc(Date.parse(`${parsedStart.iso}T00:00:00Z`) + DAY, tz) : parsedStart.utc);
     if (endUtc < window.fromMs || parsedStart.utc > window.toMs) continue;
 
     const location = cleanText(tagText(block, "ev:location") || tagText(block, "location"));

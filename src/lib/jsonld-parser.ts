@@ -1,5 +1,7 @@
-import { cleanText, cleanUrl } from "./ics-parser.ts";
+import { cleanText, cleanUrl, zonedToUtc } from "./ics-parser.ts";
 import type { ParsedFeedEvent } from "./rss-parser.ts";
+
+const DAY = 86_400_000;
 
 function isEventType(rawType: unknown): boolean {
   if (typeof rawType === "string") return /Event$/i.test(rawType);
@@ -54,8 +56,9 @@ function extractLocation(raw: unknown): { text: string; virtual: boolean } {
 
 export function parseJsonLdEvents(
   html: string,
-  window: { fromMs: number; toMs: number },
+  window: { fromMs: number; toMs: number; timeZone?: string },
 ): ParsedFeedEvent[] {
+  const tz = window.timeZone ?? "America/Denver";
   const out: ParsedFeedEvent[] = [];
   for (const m of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     const rawJson = (m[1] ?? "").trim();
@@ -69,16 +72,25 @@ export function parseJsonLdEvents(
     const nodes: Record<string, unknown>[] = [];
     collectEventNodes(parsed, nodes);
     for (const ev of nodes) {
+      if (/EventCancelled/i.test(String(ev.eventStatus ?? ""))) continue;
       const title = cleanText(String(ev.name ?? ""));
       const startStr = String(ev.startDate ?? "").trim();
       if (!title || !startStr) continue;
       const allDay = /^\d{4}-\d{2}-\d{2}$/.test(startStr);
-      const startUtc = Date.parse(allDay ? `${startStr}T00:00:00Z` : startStr);
+      const startUtc = allDay
+        ? zonedToUtc(Date.parse(`${startStr}T00:00:00Z`), tz)
+        : Date.parse(startStr);
       if (Number.isNaN(startUtc)) continue;
 
       const endStr = String(ev.endDate ?? "").trim();
-      const endUtc = endStr ? Date.parse(endStr) : startUtc;
-      const effectiveEnd = Number.isNaN(endUtc) ? startUtc : endUtc;
+      const endAllDay = /^\d{4}-\d{2}-\d{2}$/.test(endStr);
+      let effectiveEnd = startUtc;
+      if (endStr) {
+        const parsedEnd = endAllDay ? zonedToUtc(Date.parse(`${endStr}T00:00:00Z`) + DAY, tz) : Date.parse(endStr);
+        if (!Number.isNaN(parsedEnd)) effectiveEnd = parsedEnd;
+      } else if (allDay) {
+        effectiveEnd = zonedToUtc(Date.parse(`${startStr}T00:00:00Z`) + DAY, tz);
+      }
       if (effectiveEnd < window.fromMs || startUtc > window.toMs) continue;
 
       const loc = extractLocation(ev.location);
