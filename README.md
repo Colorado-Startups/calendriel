@@ -3,7 +3,7 @@
 [![Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-005DE0.svg)](LICENSE)
 [![Cloudflare Free Edge](https://img.shields.io/badge/Stack-GitHub%20%2B%20Cloudflare%20%2B%20MCP-001970.svg)](blueprints/calendriel.yaml)
 
-| Surface | [Calendriel Wiki](docs/wiki/Home.md) · [Project #36](https://github.com/orgs/Colorado-Startups/projects/36) · [Issues](../../issues) · [Colorado Flagship (`events`)](https://github.com/Colorado-Startups/events) |
+| Surface | [Calendriel Wiki](docs/wiki/Home.md) · [Project #36](https://github.com/orgs/Colorado-Startups/projects/36) · [Issues](https://github.com/Colorado-Startups/calendriel/issues) · [Colorado Flagship (`events`)](https://github.com/Colorado-Startups/events) |
 | --- | --- |
 
 Open-source topic-and-region event calendar builder running 100% inside **three ecosystems** (`GitHub + Cloudflare Free Edge + AI Desktop MCP`). Built for founders, community builders, and local organizers to stand up a clean, noise-filtered event website, RFC 5545 `.ics` calendar, RSS feed, and remote `/mcp` server in under 10 minutes at `$0` hosting cost.

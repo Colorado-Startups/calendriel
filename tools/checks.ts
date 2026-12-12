@@ -85,9 +85,7 @@ function decodeText(raw: Buffer, rel: string): string | null {
     return raw.subarray(2).toString("utf16le");
   }
   if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
-    const swapped = Buffer.from(raw.subarray(2));
-    swapped.swap16();
-    return swapped.toString("utf16le");
+    return new TextDecoder("utf-16be").decode(raw.subarray(2));
   }
   if (!rel.endsWith(".json") && raw.subarray(0, 8000).includes(0)) {
     return null;
