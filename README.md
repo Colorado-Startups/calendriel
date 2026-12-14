@@ -17,7 +17,7 @@ flowchart LR
   CFG["1. blueprints/calendriel.yaml<br/>Topic + Region + Noise Shield"] --> HARV["2. GitHub Actions 6h Harvest<br/>ICS + RSS + JSON-LD (Strict TS)"]
   HARV -->|"HMAC-SHA256 /api/sync"| EDGE["3. Self-Hosted $0 Cloudflare Edge<br/>Worker + SQLite Durable Object"]
   EDGE --> WEB["Brand Navy Web Calendar + .ics + RSS"]
-  EDGE --> MCP["4. Streamable HTTP /mcp (2026-07-28)<br/>8 Allowed AI Desktop Apps"]
+  EDGE --> MCP["4. Streamable HTTP /mcp<br/>8 Allowed AI Desktop Apps"]
   OSS["5. Free Linux Desktop App"] --> CFG
 ```
 
@@ -25,12 +25,12 @@ flowchart LR
 
 | Layer | Status | Details |
 | --- | --- | --- |
-| Declarative Blueprint | Ready (`PR #1`) | [`blueprints/calendriel.yaml`](blueprints/calendriel.yaml) defines topic signals, geo rules, sub-regions, and Noise Shield blocklist |
-| Hygiene & Type Gate | Ready (`PR #1`) | Strict TypeScript (`^7.0.2`, `0` runtime deps) + [`tools/checks.ts`](tools/checks.ts) + Bastion MIT `gitleaks` |
-| Multi-Format Harvester | Tracked (`#2`) | RFC 5545 ICS, RSS/Atom, `schema.org/Event` JSON-LD, deduplication, 6h HMAC push |
-| Edge Worker + SQLite DO | Tracked (`#3`) | `$0` Cloudflare Worker + `CalendrielMirror` DO + Loop B Constellation Fog Map + `/mcp` |
-| Dual AI Desktop Pack | Tracked (`#4`) | Official MCP Registry OIDC, Claude Directory metadata, `.claude-plugin/`, local stdio setup MCP |
-| Canonical Desktop & Linux | Tracked (`#5`) | Tauri 2 Rust core, Mirror of Events 5-Quest HUD, free Linux `.AppImage` + `.deb` + Flatpak YAML |
+| Declarative Blueprint | Ready | [`blueprints/calendriel.yaml`](blueprints/calendriel.yaml) defines topic signals, geo rules, sub-regions, and Noise Shield blocklist |
+| Hygiene & Type Gate | Ready | Strict TypeScript (`^7.0.2`, `0` runtime deps; [`@colorado-startups/character-kit`](https://github.com/Colorado-Startups/character-kit) dev-time contract test) + [`tools/checks.ts`](tools/checks.ts) + Bastion MIT `gitleaks` |
+| Multi-Format Harvester | Ready | RFC 5545 ICS, RSS/Atom, `schema.org/Event` JSON-LD, deduplication, 6h HMAC push |
+| Edge Worker + SQLite DO | Ready | `$0` Cloudflare Worker + `CalendrielMirror` DO + Loop B Constellation Fog Map + `/mcp` |
+| Dual AI Desktop Pack | Ready | Official MCP Registry OIDC, Claude Directory metadata, `.claude-plugin/`, local stdio setup MCP |
+| Canonical Desktop & Linux | Ready | Tauri 2 Rust core, Mirror of Events 5-Quest HUD, free Linux `.AppImage` + `.deb` + Flatpak YAML |
 
 ## Connect to Claude Code
 

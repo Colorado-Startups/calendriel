@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mcp/setup-server.ts: local open-source setup assistant over stdio MCP (2026-07-28).
+ * mcp/setup-server.ts: local open-source setup assistant over stdio MCP.
  * Read-only blueprint drafting, feed formatting, offline build previews, and quest status.
  */
 import { readFile } from "node:fs/promises";
