@@ -1,3 +1,4 @@
+import { DUAL_SPEC_PROTOCOL_VERSIONS, LATEST_PROTOCOL_VERSION } from "@colorado-startups/character-kit/worker";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import path from "node:path";
@@ -7,6 +8,7 @@ import { emitWorker } from "../../scripts/emit-worker.ts";
 import type { BuildDocument } from "../../src/lib/types.ts";
 import { CalendrielMirror } from "../src/do.ts";
 import { createWorkerApp } from "../src/index.ts";
+import { SUPPORTED_PROTOCOLS } from "../src/mcp.ts";
 import { MemoryEventStore, type EventStore } from "../src/store.ts";
 
 const SAMPLE_DOC: BuildDocument = {
@@ -192,6 +194,9 @@ test("worker serves MCP 2026-07-28 with tool titles & readOnlyHint annotations, 
 
   const catalog = await app.fetch(new Request("https://cal.example.org/.well-known/ai-catalog.json"));
   assert.equal(catalog.status, 200);
+
+  assert.deepEqual([...SUPPORTED_PROTOCOLS], [...DUAL_SPEC_PROTOCOL_VERSIONS]);
+  assert.equal(SUPPORTED_PROTOCOLS[0], LATEST_PROTOCOL_VERSION);
 });
 
 test("POST /api/sync enforces HMAC-SHA256 + replay window and persists to DO store", async () => {
@@ -305,4 +310,20 @@ test("emit-worker builds standalone dist/worker.mjs that imports and serves clea
   const meta = (await res.json()) as { readOnly: boolean; transport: string };
   assert.equal(meta.readOnly, true);
   assert.equal(meta.transport, "streamable-http");
+
+  const initRes = await mod.default.fetch(
+    new Request("https://emitted.example.org/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: LATEST_PROTOCOL_VERSION },
+      }),
+    }),
+  );
+  assert.equal(initRes.status, 200);
+  const initJson = (await initRes.json()) as { result: { protocolVersion: string } };
+  assert.equal(initJson.result.protocolVersion, LATEST_PROTOCOL_VERSION);
 });

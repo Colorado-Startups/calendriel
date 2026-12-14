@@ -26,7 +26,7 @@ flowchart LR
 | Layer | Status | Details |
 | --- | --- | --- |
 | Declarative Blueprint | Ready | [`blueprints/calendriel.yaml`](blueprints/calendriel.yaml) defines topic signals, geo rules, sub-regions, and Noise Shield blocklist |
-| Hygiene & Type Gate | Ready | Strict TypeScript (`^7.0.2`, `0` runtime deps; [`@colorado-startups/character-kit`](https://github.com/Colorado-Startups/character-kit) in `devDependencies`) + [`tools/checks.ts`](tools/checks.ts) + Bastion MIT `gitleaks` |
+| Hygiene & Type Gate | Ready | Strict TypeScript (`^7.0.2`, `0` runtime deps; [`@colorado-startups/character-kit`](https://github.com/Colorado-Startups/character-kit) dev-time contract test) + [`tools/checks.ts`](tools/checks.ts) + Bastion MIT `gitleaks` |
 | Multi-Format Harvester | Ready | RFC 5545 ICS, RSS/Atom, `schema.org/Event` JSON-LD, deduplication, 6h HMAC push |
 | Edge Worker + SQLite DO | Ready | `$0` Cloudflare Worker + `CalendrielMirror` DO + Loop B Constellation Fog Map + `/mcp` |
 | Dual AI Desktop Pack | Ready | Official MCP Registry OIDC, Claude Directory metadata, `.claude-plugin/`, local stdio setup MCP |
