@@ -11,7 +11,7 @@
     {
       "name": "calendriel",
       "source": "./plugins/calendriel",
-      "description": "Read-only community event calendar search, ICS links, and local blueprint setup tools over MCP (2026-07-28)."
+      "description": "Read-only community event calendar search, ICS links, and local blueprint setup tools over MCP."
     }
   ]
 }

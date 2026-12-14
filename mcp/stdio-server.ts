@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mcp/stdio-server.ts: offline read-only MCP (2026-07-28) over stdio JSON-RPC.
+ * mcp/stdio-server.ts: offline read-only MCP over stdio JSON-RPC.
  * Reads dist/events.json or falls back to offline aggregate(), with zero network calls.
  */
 import { readFile } from "node:fs/promises";
