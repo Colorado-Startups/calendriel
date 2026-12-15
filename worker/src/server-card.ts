@@ -1,4 +1,6 @@
-export const SERVER_CARD_SCHEMA = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
+import { SERVER_CARD_SCHEMA as KIT_SERVER_CARD_SCHEMA } from "@colorado-startups/character-kit/worker";
+
+export const SERVER_CARD_SCHEMA = KIT_SERVER_CARD_SCHEMA;
 
 export function buildServerCard({
   origin,
