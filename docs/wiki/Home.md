@@ -12,6 +12,7 @@ flowchart LR
 
 | Surface | Status | Link |
 | --- | --- | --- |
-| Project Board | Active | [Board #36: Calendriel](https://github.com/orgs/Colorado-Startups/projects/36) |
-| Tracked Issues | Active | [Issues (#1 to #5)](https://github.com/Colorado-Startups/calendriel/issues) |
+| Wave H (`character-kit v1.1.8`) | Done (`6d77b9d`, `/worker` + `/pack`, `1` MCP set) | [`character-kit`](https://github.com/Colorado-Startups/character-kit) |
+| Project Board | Active (`Wave H` Done, `#19` open) | [Board #36: Calendriel](https://github.com/orgs/Colorado-Startups/projects/36) |
+| Tracked Issues | `#19` (engine Done via `calendriel-pro#22`; Store builds On Hold) | [Issues (`#19`)](https://github.com/Colorado-Startups/calendriel/issues) |
 | Flagship Community Instance | Public | [Colorado-Startups/events](https://github.com/Colorado-Startups/events) (Board `#20`) |
