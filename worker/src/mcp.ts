@@ -1,8 +1,9 @@
+import { DUAL_SPEC_PROTOCOL_VERSIONS, LATEST_PROTOCOL_VERSION } from "@colorado-startups/character-kit/worker";
 import { validUrl } from "../../src/lib/ics-builder.ts";
 import { endMsOf, isExpired } from "../../src/lib/rss-builder.ts";
 import type { BuildDocument, EventRecord } from "../../src/lib/types.ts";
 
-export const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
+export const SUPPORTED_PROTOCOLS = DUAL_SPEC_PROTOCOL_VERSIONS;
 
 export interface ToolAnnotations {
   readOnlyHint: boolean;
@@ -100,7 +101,7 @@ export const TOOLS: McpToolDefinition[] = [
 export function negotiateProtocol(requested: unknown): string {
   return typeof requested === "string" && (SUPPORTED_PROTOCOLS as readonly string[]).includes(requested)
     ? requested
-    : SUPPORTED_PROTOCOLS[0];
+    : LATEST_PROTOCOL_VERSION;
 }
 
 export function subscribeLinksFor(icsUrl: string, calName: string): Record<string, string> {

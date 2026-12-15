@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const MODULES = [
+  { id: "kit_worker_mcp", file: "node_modules/@colorado-startups/character-kit/packages/worker/mcp.mjs", exports: ["SUPPORTED_PROTOCOL_VERSIONS", "LATEST_PROTOCOL_VERSION", "DEFAULT_PROTOCOL_VERSION", "LEGACY_PROTOCOL_VERSION", "DUAL_SPEC_PROTOCOL_VERSIONS"] },
   { id: "ics_parser", file: "src/lib/ics-parser.ts", exports: ["cleanText", "cleanUrl", "zonedToUtc"] },
   { id: "ics_builder", file: "src/lib/ics-builder.ts", exports: ["validUrl", "buildIcs"] },
   { id: "rss_builder", file: "src/lib/rss-builder.ts", exports: ["endMsOf", "isExpired", "buildRss"] },
@@ -23,6 +24,7 @@ const MODULES = [
 ] as const;
 
 const IMPORT_MAP: Record<string, string> = {
+  "@colorado-startups/character-kit/worker": "__mod_kit_worker_mcp",
   "./ics-parser.ts": "__mod_ics_parser",
   "../../src/lib/ics-parser.ts": "__mod_ics_parser",
   "./ics-builder.ts": "__mod_ics_builder",
