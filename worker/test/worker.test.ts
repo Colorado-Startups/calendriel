@@ -326,4 +326,17 @@ test("emit-worker builds standalone dist/worker.mjs that imports and serves clea
   assert.equal(initRes.status, 200);
   const initJson = (await initRes.json()) as { result: { protocolVersion: string } };
   assert.equal(initJson.result.protocolVersion, LATEST_PROTOCOL_VERSION);
+
+  for (const params of [{}, { protocolVersion: "2020-01-01" }]) {
+    const fallbackRes = await mod.default.fetch(
+      new Request("https://emitted.example.org/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "initialize", params }),
+      }),
+    );
+    assert.equal(fallbackRes.status, 200);
+    const fallbackJson = (await fallbackRes.json()) as { result: { protocolVersion: string } };
+    assert.equal(fallbackJson.result.protocolVersion, LATEST_PROTOCOL_VERSION);
+  }
 });

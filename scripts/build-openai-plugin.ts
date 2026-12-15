@@ -57,27 +57,27 @@ function main(): void {
   const { outZip, termsUrl } = parseCli(process.argv.slice(2));
   const basePlugin = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "plugin.json"), "utf8")) as PluginConfig;
   const openAiPlugin: PluginConfig = {
-      ...basePlugin,
-      extensions: {
-        "com.openai": {
-          interface: {
-            displayName: "Calendriel",
-            shortDescription: "Local AI event calendar MCP",
-            longDescription:
-              "Calendriel is an open-source AI agent run by Colorado Startups. Search public startup and tech events, filter regional chapters, inspect event details, and generate Google, Apple, or Microsoft calendar subscribe links over read-only remote MCP. Always verify event details directly before attending; Calendriel never submits forms or registers attendees.",
-            developerName: "Colorado Startups",
-            category: "Productivity",
-            capabilities: ["Interactive"],
-            websiteURL: "https://coloradostartups.org/calendriel-app/",
-            supportURL: "https://coloradostartups.org/contact/",
-            privacyPolicyURL: "https://coloradostartups.org/privacy/",
-            termsOfServiceURL: termsUrl,
-            defaultPrompt: ["What startup events are happening this week in Colorado?"],
-            composerIcon: "./assets/icon-48.png",
-            logo: "./assets/icon-256.png",
-            brandColor: "#002868",
-          },
+    ...basePlugin,
+    extensions: {
+      "com.openai": {
+        interface: {
+          displayName: "Calendriel",
+          shortDescription: "Local AI event calendar MCP",
+          longDescription:
+            "Calendriel is an open-source AI agent run by Colorado Startups. Search public startup and tech events, filter regional chapters, inspect event details, and generate Google, Apple, or Microsoft calendar subscribe links over read-only remote MCP. Always verify event details directly before attending; Calendriel never submits forms or registers attendees.",
+          developerName: "Colorado Startups",
+          category: "Productivity",
+          capabilities: ["Interactive"],
+          websiteURL: "https://coloradostartups.org/calendriel-app/",
+          supportURL: "https://coloradostartups.org/contact/",
+          privacyPolicyURL: "https://coloradostartups.org/privacy/",
+          termsOfServiceURL: termsUrl,
+          defaultPrompt: ["What startup events are happening this week in Colorado?"],
+          composerIcon: "./assets/icon-48.png",
+          logo: "./assets/icon-256.png",
+          brandColor: "#002868",
         },
+      },
     },
   };
 
@@ -103,11 +103,6 @@ function main(): void {
     },
   };
 
-  fs.mkdirSync(path.dirname(outZip), { recursive: true });
-  if (fs.existsSync(outZip)) {
-    fs.unlinkSync(outZip);
-  }
-
   const zipBytes = buildZip([
     { path: "plugin.json", content: `${JSON.stringify(openAiPlugin, null, 2)}\n` },
     { path: "mcp.json", content: `${JSON.stringify(openAiMcp, null, 2)}\n` },
@@ -124,6 +119,7 @@ function main(): void {
       content: fs.readFileSync(path.join(REPO_ROOT, "assets", "icon-48.png")),
     },
   ]);
+  fs.mkdirSync(path.dirname(outZip), { recursive: true });
   fs.writeFileSync(outZip, zipBytes);
 }
 

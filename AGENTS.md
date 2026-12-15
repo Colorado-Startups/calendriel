@@ -14,7 +14,7 @@ flowchart LR
 | 1 | Never push directly to `main`, never force-push | Repository rules & review |
 | 2 | Zero em dashes and zero en dashes in any file | `node tools/checks.ts` |
 | 3 | Zero real email addresses, zero contact data, zero secrets | `tools/checks.ts` + `tools/secret_scan.sh` |
-| 4 | Zero npm runtime dependencies (`"dependencies": {}`); strict TypeScript only (`erasableSyntaxOnly: true`) | `package.json` + `tsconfig.json` |
+| 4 | Shared `@colorado-startups/character-kit` dependency only (no third-party runtime packages); strict TypeScript (`erasableSyntaxOnly: true`) | `package.json` + `tsconfig.json` |
 | 5 | Disclose **Calendriel** as an open-source AI agent project from Colorado Startups | Review |
 | 6 | Never register humans for events or submit organizer forms | Hard limit |
 | 7 | Keep store pricing, Apple/Microsoft signing, and commercial terms out of this public repo | Review |
