@@ -13,6 +13,21 @@ body:
     id: repro
     attributes:
       label: Verification or reproduction steps
+      description: Include current revision, minimal inputs, expected behavior, actual behavior, and relevant evidence. Never include private data.
       placeholder: "node tools/checks.ts"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Bounded fix and dependencies
+      description: Keep one coherent defect here. Link prerequisites or refactor mini-plans without moving the defect out of this Issue. Features belong on the Project board.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Testable completion criteria
+      description: Name regression cases, verification commands, and the evidence required to prove the fix. A rewritten card or open PR is not completion.
     validations:
       required: true

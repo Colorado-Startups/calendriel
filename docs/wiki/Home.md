@@ -1,18 +1,30 @@
 # Calendriel Wiki
 
-> **Calendriel** (`Calendar` + `Galadriel`) is an open-source AI event calendar project from Colorado Startups. It reads public feeds, never registers people for events, and never hosts third-party user tokens.
-
 ```mermaid
 flowchart LR
-  B["1. blueprints/calendriel.yaml<br/>Topic + Region"] --> H["2. 6h Harvester (Strict TS)<br/>ICS + RSS + JSON-LD"]
-  H -->|"HMAC-SHA256 /api/sync"| W["3. Self-Hosted $0 Cloudflare Edge<br/>Worker + SQLite DO"]
-  W --> U["Web Calendar + .ics + RSS"]
-  W --> M["4. Streamable HTTP /mcp<br/>8 Allowed AI Desktops"]
+  B["Topic and region blueprint"] --> H["ICS, RSS, Atom and JSON-LD harvest"]
+  H --> W["Worker and calendar feeds"]
+  W --> M["Read-only MCP"]
 ```
 
-| Surface | Status | Link |
-| --- | --- | --- |
-| Wave H (`character-kit v1.1.8`) | Done (`6d77b9d`, `/worker` + `/pack`, `1` MCP set) | [`character-kit`](https://github.com/Colorado-Startups/character-kit) |
-| Project Board | Active (`Wave H` Done, `#19` open) | [Board #36: Calendriel](https://github.com/orgs/Colorado-Startups/projects/36) |
-| Tracked Issues | `#19` (engine alignment Done; downstream desktop verification On Hold) | [Issues (`#19`)](https://github.com/Colorado-Startups/calendriel/issues) |
-| Flagship Community Instance | Public | [Colorado-Startups/events](https://github.com/Colorado-Startups/events) (Board `#20`) |
+Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds, never registers people for events, and never hosts third-party user tokens.
+
+| Surface | Canonical source |
+| --- | --- |
+| Session mini-plans | [Board #36](https://github.com/orgs/Colorado-Startups/projects/36) |
+| Bugs and quick fixes | [Issues](https://github.com/Colorado-Startups/calendriel/issues) |
+| Parser acceptance gaps | [Issue #20](https://github.com/Colorado-Startups/calendriel/issues/20) |
+| Linux release integrity | [Verification mini-plan](https://github.com/orgs/Colorado-Startups/projects/36?pane=issue&itemId=344601129) |
+| Astro integration contract | [Evidence mini-plan](https://github.com/orgs/Colorado-Startups/projects/36?pane=issue&itemId=339668725) |
+| Flagship community instance | [Events](https://github.com/Colorado-Startups/events) |
+
+## Evidence boundaries
+
+| Claim | Verified scope |
+| --- | --- |
+| Shared Worker and pack helpers | PR #25 merged at `6d77b9d`. Package adoption is not proof that downstream artifacts are synchronized. |
+| Parser fixtures | PR #23 merged; uncovered Atom and relative-date obligations remain in Issue #20. |
+| Linux helper exclusion | PR #18 merged. Current release lists no helper AppImages; independent checksum verification remains a separate acceptance gate. |
+| Wiki mirror | The workflow publishes `docs/wiki/`. Issue #40 tracks stale-snapshot publication risk. |
+
+Board status, a rewritten description or a merged PR does not by itself establish full acceptance or live delivery. Keep private downstream account and commercial requirements outside this public repository.
