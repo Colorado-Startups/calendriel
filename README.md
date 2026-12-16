@@ -40,9 +40,10 @@ Add the hosted read-only Colorado Startups event server over Streamable HTTP:
 claude mcp add --transport http calendriel https://coloradostartups.org/mcp/calendriel
 ```
 
-Or run the local offline stdio servers from a checkout:
+Or install the shared dependency and run the local offline stdio servers from a checkout:
 
 ```bash
+npm ci --ignore-scripts
 node mcp/stdio-server.ts
 node mcp/setup-server.ts
 ```
