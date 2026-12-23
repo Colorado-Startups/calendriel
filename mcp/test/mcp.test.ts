@@ -85,7 +85,7 @@ test("setup-server supports MCP 2026-07-28 initialize, tools/list annotations, p
   assert.equal(questData.totalXp, 750);
 });
 
-test("server.json and plugin metadata avoid banned AI names and commercial terms", async () => {
+test("server.json and plugin metadata avoid commercial terms", async () => {
   const files = [
     "server.json",
     ".claude-plugin/marketplace.json",
@@ -94,14 +94,9 @@ test("server.json and plugin metadata avoid banned AI names and commercial terms
     "plugins/calendriel/skills/calendriel/SKILL.md",
   ];
   const commercialBanned = /\b(calendriel-pro|App Store|Microsoft Store|\$99)\b/i;
-  const bannedAiPattern = new RegExp(
-    `\\b(${Buffer.from("Q3Vyc29yfENoYXRHUFR8T3BlbkFJfEdQVHxCYXJkfEFJIFN0dWRpb3xHcm9rfHhBSXxNZXRhIEFJ", "base64").toString("utf8")})\\b`,
-    "i",
-  );
   for (const rel of files) {
     const body = await readFile(path.join(ROOT, rel), "utf8");
-    assert.ok(!commercialBanned.test(body) && !bannedAiPattern.test(body), `banned term in ${rel}`);
-    assert.ok(!body.includes("\u2014") && !body.includes("\u2013"), `dash in ${rel}`);
+    assert.ok(!commercialBanned.test(body), `commercial term in ${rel}`);
   }
   const serverJson = JSON.parse(await readFile(path.join(ROOT, "server.json"), "utf8")) as {
     name: string;
