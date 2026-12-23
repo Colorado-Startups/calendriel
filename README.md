@@ -17,7 +17,7 @@ flowchart LR
   CFG["1. blueprints/calendriel.yaml<br/>Topic + Region + Noise Shield"] --> HARV["2. GitHub Actions 6h Harvest<br/>ICS + RSS + JSON-LD (Strict TS)"]
   HARV -->|"HMAC-SHA256 /api/sync"| EDGE["3. Self-Hosted $0 Cloudflare Edge<br/>Worker + SQLite Durable Object"]
   EDGE --> WEB["Brand Navy Web Calendar + .ics + RSS"]
-  EDGE --> MCP["4. Streamable HTTP /mcp<br/>8 Allowed AI Desktop Apps"]
+  EDGE --> MCP["4. remote /mcp<br/>8 Allowed AI Desktop Apps"]
   OSS["5. Free Linux Desktop App"] --> CFG
 ```
 
@@ -34,7 +34,7 @@ flowchart LR
 
 ## Connect to Claude Code
 
-Add the hosted read-only Colorado Startups event server over Streamable HTTP:
+Add the hosted read-only Colorado Startups event server over remote:
 
 ```bash
 claude mcp add --transport http calendriel https://coloradostartups.org/mcp/calendriel

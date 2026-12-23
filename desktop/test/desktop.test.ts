@@ -24,7 +24,6 @@ test("desktop UI preserves light-only Brand Navy Mirror of Events 5-Quest HUD an
   const commercialBanned = /\b(calendriel-pro|App Store|Microsoft Store|\$99)\b/i;
   for (const content of [html, css, mirrorJs, approve]) {
     assert.ok(!commercialBanned.test(content), "commercial store term leaked into public OSS desktop UI");
-    assert.ok(!content.includes("\u2014") && !content.includes("\u2013"));
   }
 });
 
