@@ -42,7 +42,7 @@ export function createStdioHandler(doc: BuildDocument, now: () => Date = () => n
         repoUrl,
         serverName: slug,
         serverTitle: `${doc.community} (Calendriel)`,
-        instructions: "Calendriel is an open-source AI agent project from Colorado Startups. Offline read-only events MCP.",
+        instructions: "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. Offline read-only events MCP.",
       },
       now,
     );

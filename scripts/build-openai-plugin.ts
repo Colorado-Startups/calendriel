@@ -64,7 +64,7 @@ function main(): void {
           displayName: "Calendriel",
           shortDescription: "Local AI event calendar MCP",
           longDescription:
-            "Calendriel is an open-source AI agent run by Colorado Startups. Search public startup and tech events, filter regional chapters, inspect event details, and generate Google, Apple, or Microsoft calendar subscribe links over read-only remote MCP. Always verify event details directly before attending; Calendriel never submits forms or registers attendees.",
+            "Calendriel is an open-source AI-powered Hero Agent run by Colorado Startups. Search public startup and tech events, filter regional chapters, inspect event details, and generate Google, Apple, or Microsoft calendar subscribe links over read-only remote MCP. Always verify event details directly before attending; Calendriel never submits forms or registers attendees.",
           developerName: "Colorado Startups",
           category: "Productivity",
           capabilities: ["Interactive"],

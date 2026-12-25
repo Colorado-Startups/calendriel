@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "calendriel",
   "version": "1.0.0",
-  "description": "Calendriel is an open-source AI agent project from Colorado Startups. Search public community events, filter regions, and generate calendar subscribe links over read-only MCP.",
+  "description": "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. Search public community events, filter regions, and generate calendar subscribe links over read-only MCP.",
   "author": {
     "name": "Colorado Startups",
     "url": "https://github.com/Colorado-Startups"

@@ -208,7 +208,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;b
       <button id="toggle-hud" type="button" class="btn-sm">Hide Mirror HUD</button>
     </div>
   </div>
-  <p class="meta">Topic: <strong>${escHtml(doc.topic)}</strong> | Calendriel is an open-source AI agent project from Colorado Startups.</p>
+  <p class="meta">Topic: <strong>${escHtml(doc.topic)}</strong> | Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.</p>
   <div class="kpis">
     <div class="kpi"><strong>${events.length}</strong><div class="meta">upcoming events</div></div>
     <div class="kpi"><strong>${doc.counts.sources}</strong><div class="meta">public feeds</div></div>

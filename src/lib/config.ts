@@ -177,7 +177,7 @@ export function parseBlueprintYaml(text: string): CalendrielBlueprint {
     slug: String(root.slug ?? "calendriel"),
     disclosure: String(
       root.disclosure ??
-        "Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds and never registers people for events.",
+        "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. It reads public feeds and never registers people for events.",
     ),
     community: {
       name: String(community.name ?? "Local Builders"),

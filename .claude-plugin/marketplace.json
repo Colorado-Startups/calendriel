@@ -4,7 +4,7 @@
     "name": "Colorado Startups"
   },
   "metadata": {
-    "description": "Calendriel is an open-source AI agent project from Colorado Startups for topic and region event calendars.",
+    "description": "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups for topic and region event calendars.",
     "version": "1.0.0"
   },
   "plugins": [

@@ -191,7 +191,7 @@ export function createWorkerApp(
               origin: url.origin,
               name: `io.github.Colorado-Startups/${slug}`,
               title: `${doc.community} (Calendriel)`,
-              description: "Calendriel is an open-source AI agent project from Colorado Startups. Read-only community events MCP.",
+              description: "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. Read-only community events MCP.",
             }),
           ),
           {
@@ -239,7 +239,7 @@ export function createWorkerApp(
               repoUrl,
               serverName: slug,
               serverTitle: `${doc.community} (Calendriel)`,
-              instructions: "Calendriel is an open-source AI agent project from Colorado Startups. Read-only community events.",
+              instructions: "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. Read-only community events.",
             },
             now,
           );
