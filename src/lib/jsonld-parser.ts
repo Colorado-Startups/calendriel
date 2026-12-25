@@ -3,6 +3,32 @@ import type { ParsedFeedEvent } from "./rss-parser.ts";
 
 const DAY = 86_400_000;
 
+function parseDateOnlyToUtc(
+  value: string,
+  tz: string,
+  dayOffset = 0,
+): number | null {
+  const match = /^\d{4}-\d{2}-\d{2}$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const civil = new Date(0);
+  civil.setUTCFullYear(year, month - 1, day);
+  civil.setUTCHours(0, 0, 0, 0);
+
+  if (
+    civil.getUTCFullYear() !== year ||
+    civil.getUTCMonth() !== month - 1 ||
+    civil.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return zonedToUtc(civil.getTime() + dayOffset * DAY, tz);
+}
+
 function isEventType(rawType: unknown): boolean {
   if (typeof rawType === "string") return /Event$/i.test(rawType);
   if (Array.isArray(rawType)) return rawType.some((t) => typeof t === "string" && /Event$/i.test(t));
@@ -78,19 +104,25 @@ export function parseJsonLdEvents(
       if (!title || !startStr) continue;
       const allDay = /^\d{4}-\d{2}-\d{2}$/.test(startStr);
       const startUtc = allDay
-        ? zonedToUtc(Date.parse(`${startStr}T00:00:00Z`), tz)
+        ? parseDateOnlyToUtc(startStr, tz)
         : Date.parse(startStr);
-      if (Number.isNaN(startUtc)) continue;
+      if (startUtc === null || !Number.isFinite(startUtc)) continue;
 
       const endStr = String(ev.endDate ?? "").trim();
       const endAllDay = /^\d{4}-\d{2}-\d{2}$/.test(endStr);
       let effectiveEnd = startUtc;
       if (endStr) {
-        const parsedEnd = endAllDay ? zonedToUtc(Date.parse(`${endStr}T00:00:00Z`) + DAY, tz) : Date.parse(endStr);
-        if (!Number.isNaN(parsedEnd)) effectiveEnd = parsedEnd;
+        const parsedEnd = endAllDay
+          ? parseDateOnlyToUtc(endStr, tz, 1)
+          : Date.parse(endStr);
+        if (parsedEnd === null || !Number.isFinite(parsedEnd)) continue;
+        effectiveEnd = parsedEnd;
       } else if (allDay) {
-        effectiveEnd = zonedToUtc(Date.parse(`${startStr}T00:00:00Z`) + DAY, tz);
+        const nextDayEnd = parseDateOnlyToUtc(startStr, tz, 1);
+        if (nextDayEnd === null) continue;
+        effectiveEnd = nextDayEnd;
       }
+
       if (effectiveEnd < window.fromMs || startUtc > window.toMs) continue;
 
       const loc = extractLocation(ev.location);

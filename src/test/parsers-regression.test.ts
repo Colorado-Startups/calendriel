@@ -135,3 +135,28 @@ test("jsonld-parser regression: handles @graph arrays, nested PostalAddress, ISO
   assert.equal(events[0]?.location, "Catalyst HTI, 3513 Brighton Blvd, Denver, CO, 80216");
   assert.equal(events[0]?.inPerson, true);
 });
+
+test("jsonld-parser regression: skips malformed date-only events without dropping valid neighbors", () => {
+  const eventsJson = JSON.stringify([
+    { "@type": "Event", name: "Valid event before", startDate: "2026-12-18", endDate: "2026-12-19" },
+    { "@type": "Event", name: "Invalid start date", startDate: "2026-02-30" },
+    { "@type": "Event", name: "Invalid end date", startDate: "2026-12-19", endDate: "2026-02-30" },
+    { "@type": "Event", name: "Malformed start date", startDate: "not-a-date" },
+    { "@type": "Event", name: "Valid event after", startDate: "2026-12-20" },
+  ]);
+  const html = `<html><head><script type="application/ld+json">${eventsJson}</script></head></html>`;
+
+  const events = parseJsonLdEvents(html, {
+    fromMs: Date.parse("2026-12-01T00:00:00Z"),
+    toMs: Date.parse("2026-12-31T23:59:59Z"),
+    timeZone: "America/Denver",
+  });
+
+  assert.deepEqual(
+    events.map((event) => event.title),
+    ["Valid event before", "Valid event after"],
+  );
+  assert.equal(events[0]?.startUtc, Date.parse("2026-12-18T07:00:00Z"));
+  assert.equal(events[0]?.end, "2026-12-19");
+  assert.equal(events[1]?.startUtc, Date.parse("2026-12-20T07:00:00Z"));
+});
