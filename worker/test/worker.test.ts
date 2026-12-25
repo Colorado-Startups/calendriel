@@ -117,7 +117,7 @@ test("worker serves MCP 2026-07-28 with tool titles & readOnlyHint annotations, 
   assert.equal(init.headers.get("Mcp-Method"), "initialize");
   const initJson = (await init.json()) as { result: { protocolVersion: string; instructions: string } };
   assert.equal(initJson.result.protocolVersion, "2026-07-28");
-  assert.match(initJson.result.instructions, /open-source AI agent project/i);
+  assert.match(initJson.result.instructions, /open-source AI-powered Hero Agent/i);
 
   const list = await app.fetch(
     new Request("https://cal.example.org/mcp", {

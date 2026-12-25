@@ -115,7 +115,7 @@ export async function handleSetupTool(
         `schema: colorado-startups.calendriel/v1`,
         `name: ${yamlScalar(community)}`,
         `slug: ${slug}`,
-        `disclosure: "Calendriel is an open-source AI agent project from Colorado Startups."`,
+        `disclosure: "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups."`,
         `community:`,
         `  name: ${yamlScalar(community)}`,
         `  topic: ${yamlScalar(topic)}`,
@@ -199,7 +199,7 @@ export async function handleSetupJsonRpc(rawLine: string, rootDir = ROOT): Promi
           protocolVersion: negotiateProtocol(params.protocolVersion ?? SUPPORTED_PROTOCOLS[0]),
           capabilities: { tools: {} },
           serverInfo: { name: "calendriel-setup", version: "1.0.0", title: "Calendriel Local Setup" },
-          instructions: "Calendriel is an open-source AI agent project from Colorado Startups. Read-only local setup assistant.",
+          instructions: "Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. Read-only local setup assistant.",
         },
       });
     case "notifications/initialized":

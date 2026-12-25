@@ -73,7 +73,7 @@ export function buildRss(events: EventRecord[], opts: RssOptions = {}): string {
   const channelLink = opts.channelLink ?? "https://example.org/calendar";
   const channelDescription =
     opts.channelDescription ??
-    "Community events aggregated and deduplicated by Calendriel, an open-source AI agent project from Colorado Startups.";
+    "Community events aggregated and deduplicated by Calendriel, an open-source AI-powered Hero Agent from Colorado Startups.";
   const guidPrefix = opts.guidPrefix ?? "calendriel";
 
   const live = events.filter((e) => !isExpired(e, nowMs, timeZone));

@@ -5,7 +5,7 @@ description: Query community events or draft a topic and region calendar bluepri
 
 # Calendriel
 
-> Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds, never registers humans for events, and never submits organizer forms.
+> Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. It reads public feeds, never registers humans for events, and never submits organizer forms.
 
 ## Remote Edge Server (`2026-07-28`)
 

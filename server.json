@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Colorado-Startups/calendriel",
-  "description": "Calendriel is an open-source AI agent project from Colorado Startups for read-only events MCP.",
+  "description": "Calendriel (open-source AI-powered Hero Agent from Colorado Startups) for read-only events MCP.",
   "repository": {
     "url": "https://github.com/Colorado-Startups/calendriel",
     "source": "github"

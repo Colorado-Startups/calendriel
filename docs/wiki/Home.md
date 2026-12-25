@@ -7,7 +7,7 @@ flowchart LR
   W --> M["Read-only MCP"]
 ```
 
-Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds, never registers people for events, and never hosts third-party user tokens.
+Calendriel is an open-source AI-powered Hero Agent from Colorado Startups ([`Colorado-Startups/brand@v5.10.0`](https://github.com/Colorado-Startups/brand/releases/tag/v5.10.0), Decision 147). It reads public feeds, never registers people for events, and never hosts third-party user tokens.
 
 | Surface | Canonical source |
 | --- | --- |

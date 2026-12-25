@@ -2,7 +2,7 @@
 schema: colorado-startups.calendriel/v1
 name: Calendriel Blueprint
 slug: calendriel
-disclosure: Calendriel is an open-source AI agent project from Colorado Startups. It reads public feeds and never registers people for events.
+disclosure: Calendriel is an open-source AI-powered Hero Agent from Colorado Startups. It reads public feeds and never registers people for events.
 
 community:
   name: Example Local Builders

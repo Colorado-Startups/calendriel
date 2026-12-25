@@ -58,7 +58,7 @@ pub fn render_blueprint_yaml(draft: &BlueprintDraft) -> Result<String, String> {
         String::from("schema: colorado-startups.calendriel/v1"),
         format!("name: \"{community}\""),
         format!("slug: {slug}"),
-        String::from("disclosure: \"Calendriel is an open-source AI agent project from Colorado Startups.\""),
+        String::from("disclosure: \"Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.\""),
         String::from("community:"),
         format!("  name: \"{community}\""),
         format!("  topic: \"{topic}\""),
