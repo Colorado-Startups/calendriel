@@ -8,7 +8,7 @@
 
 Open-source topic-and-region event calendar builder running 100% inside **three ecosystems** (`GitHub + Cloudflare Free Edge + AI Desktop MCP`). Built for founders, community builders, and local organizers to stand up a clean, noise-filtered event website, RFC 5545 `.ics` calendar, RSS feed, and remote `/mcp` server in under 10 minutes at `$0` hosting cost.
 
-> **Disclosure: Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.** It reads public feeds, never registers people for events, never hosts third-party user credentials, and gates live publishing behind human click approval ([`Colorado-Startups/brand@v5.10.0`](https://github.com/Colorado-Startups/brand/releases/tag/v5.10.0), Decision 147).
+> **Disclosure: Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.** It reads public feeds, never registers people for events, never hosts third-party user credentials, and gates live publishing behind human click approval ([`Colorado-Startups/brand@v6.1.0`](https://github.com/Colorado-Startups/brand/releases/tag/v6.1.0), Decisions 147 and 151 to 156, including Decision 155 Portrait A).
 
 ## Architecture
 
