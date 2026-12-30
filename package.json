@@ -18,7 +18,7 @@
     "@colorado-startups/character-kit": "^1.9.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
