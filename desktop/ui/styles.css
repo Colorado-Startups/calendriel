@@ -18,7 +18,7 @@ body {
   color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, sans-serif;
 }
-body[data-cal-system="holocene"] .card { background: var(--mist); border-color: #D9A400; }
+body[data-cal-system="holocene"] .card { background: var(--mist); border-color: #9E8107; }
 body[data-cal-system="roman"] { background: var(--red-mist); }
 body[data-cal-system="roman"] .card { background: #FFFFFF; border-color: var(--red-border); }
 body[data-cal-system="roman"] h1, body[data-cal-system="roman"] h2 { color: var(--red); }

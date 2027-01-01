@@ -175,17 +175,20 @@ export function renderCalendarHtml(
     )
     .join("");
 
-  const todayIso = new Date(nowMs).toISOString().slice(0, 10);
+  const todayIso = new Date(nowMs - 7 * 3_600_000).toISOString().slice(0, 10);
   const todayHec = safeHoloceneLabel(todayIso) ?? todayIso;
   const eventItems = events
     .slice(0, 40)
     .map((ev) => {
       const safeUrl = validUrl(ev.url);
       const region = ev.region || "statewide";
-      const hecDate = safeHoloceneLabel(ev.start) ?? ev.start;
+      const hecDate = safeHoloceneLabel(ev.start);
+      const dateSpan = hecDate
+        ? `<span data-hec-date="${escHtml(hecDate)}" data-rec-date="${escHtml(ev.start)}">${escHtml(hecDate)} (${escHtml(ev.start)})</span>`
+        : `<span>${escHtml(ev.start)}</span>`;
       return (
         `<li class="ev-row" data-ev-id="${escHtml(ev.id)}" data-ev-region="${escHtml(region)}">` +
-        `<div><strong>${escHtml(ev.title)}</strong><div class="meta"><span data-hec-date="${escHtml(hecDate)}" data-rec-date="${escHtml(ev.start)}">${escHtml(hecDate)} (${escHtml(ev.start)})</span> | ${escHtml(ev.location || "Online")} | <code>${escHtml(region)}</code></div></div>` +
+        `<div><strong>${escHtml(ev.title)}</strong><div class="meta">${dateSpan} | ${escHtml(ev.location || "Online")} | <code>${escHtml(region)}</code></div></div>` +
         `<div class="ev-actions">` +
         (safeUrl ? `<a class="btn-sm" href="${escHtml(safeUrl)}" rel="noopener">Details</a>` : "") +
         `<button type="button" class="btn-sm" data-bookmark="${escHtml(ev.id)}" aria-pressed="false">Save</button>` +
