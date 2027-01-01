@@ -175,7 +175,7 @@ export function renderCalendarHtml(
     )
     .join("");
 
-  const todayIso = new Date(nowMs - 7 * 3_600_000).toISOString().slice(0, 10);
+  const todayIso = new Date(nowMs).toISOString().slice(0, 10);
   const todayHec = safeHoloceneLabel(todayIso) ?? todayIso;
   const eventItems = events
     .slice(0, 40)
