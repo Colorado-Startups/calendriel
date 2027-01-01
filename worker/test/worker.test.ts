@@ -92,7 +92,7 @@ test("worker serves light-only Brand Navy calendar, <15 KB client JS, strict CSP
   assert.ok(!html.includes("Expired Demo Night"));
   assert.ok(html.includes("Boulder AI Founders Coffee"));
   assert.ok(!html.includes("javascript:alert(1)"));
-  assert.ok(html.includes("Core 2, 11726"));
+  assert.ok(html.includes("Decena 2, 11726"));
 
   const jsRes = await app.fetch(new Request("https://cal.example.org/app.js"));
   assert.equal(jsRes.status, 200);
