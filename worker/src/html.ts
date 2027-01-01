@@ -1,3 +1,4 @@
+import { safeHoloceneLabel } from "../../src/lib/holocene-earth.ts";
 import { validUrl } from "../../src/lib/ics-builder.ts";
 import { isExpired } from "../../src/lib/rss-builder.ts";
 import type { BuildDocument, EventRecord } from "../../src/lib/types.ts";
@@ -53,10 +54,12 @@ export const APP_CLIENT_JS = `(function(){
   var LS_SAVED="calendriel_itinerary_v1";
   var LS_SEEN="calendriel_last_visit_v1";
   var LS_PREFS="calendriel_ui_prefs_v1";
+  var LS_CAL="calendriel_system_v1";
   function readJson(k,fallback){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fallback;}catch(e){return fallback;}}
   function writeJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   var saved=new Set(readJson(LS_SAVED,[]));
   var prefs=readJson(LS_PREFS,{hidden:false,paused:false});
+  var calMode=readJson(LS_CAL,"holocene")==="roman"?"roman":"holocene";
   var now=Date.now();
   var last=Number(readJson(LS_SEEN,0));
   writeJson(LS_SEEN,now);
@@ -69,6 +72,26 @@ export const APP_CLIENT_JS = `(function(){
       ?"Your community calendar rested quietly while you were away. New events await."
       :"Local-only itinerary: bookmarks stay in your browser with zero tracking cookies.";
   }
+
+  function applyCal(){
+    var isHec=calMode==="holocene";
+    document.body.setAttribute("data-cal-system",calMode);
+    var hb2=document.getElementById("cal-hec");
+    var rb2=document.getElementById("cal-rec");
+    if(hb2)hb2.setAttribute("aria-pressed",isHec?"true":"false");
+    if(rb2)rb2.setAttribute("aria-pressed",isHec?"false":"true");
+    var badge=document.getElementById("cal-today");
+    if(badge)badge.textContent=badge.getAttribute(isHec?"data-hec":"data-rec")||"";
+    document.querySelectorAll("[data-hec-date]").forEach(function(el){
+      var h=el.getAttribute("data-hec-date")||"";
+      var r=el.getAttribute("data-rec-date")||"";
+      el.textContent=isHec?(h+(r?" ("+r+")":"")):(r+(h?" ("+h+")":""));
+    });
+  }
+  var cH=document.getElementById("cal-hec");
+  var cR=document.getElementById("cal-rec");
+  if(cH)cH.addEventListener("click",function(){calMode="holocene";writeJson(LS_CAL,calMode);applyCal();});
+  if(cR)cR.addEventListener("click",function(){calMode="roman";writeJson(LS_CAL,calMode);applyCal();});
 
   function applyPrefs(){
     if(hud)hud.hidden=Boolean(prefs.hidden);
@@ -121,6 +144,7 @@ export const APP_CLIENT_JS = `(function(){
   });
 
   applyPrefs();
+  applyCal();
   refreshCards();
 })();`;
 
@@ -151,14 +175,17 @@ export function renderCalendarHtml(
     )
     .join("");
 
+  const todayIso = new Date(nowMs).toISOString().slice(0, 10);
+  const todayHec = safeHoloceneLabel(todayIso) ?? todayIso;
   const eventItems = events
     .slice(0, 40)
     .map((ev) => {
       const safeUrl = validUrl(ev.url);
       const region = ev.region || "statewide";
+      const hecDate = safeHoloceneLabel(ev.start) ?? ev.start;
       return (
         `<li class="ev-row" data-ev-id="${escHtml(ev.id)}" data-ev-region="${escHtml(region)}">` +
-        `<div><strong>${escHtml(ev.title)}</strong><div class="meta">${escHtml(ev.start)} | ${escHtml(ev.location || "Online")} | <code>${escHtml(region)}</code></div></div>` +
+        `<div><strong>${escHtml(ev.title)}</strong><div class="meta"><span data-hec-date="${escHtml(hecDate)}" data-rec-date="${escHtml(ev.start)}">${escHtml(hecDate)} (${escHtml(ev.start)})</span> | ${escHtml(ev.location || "Online")} | <code>${escHtml(region)}</code></div></div>` +
         `<div class="ev-actions">` +
         (safeUrl ? `<a class="btn-sm" href="${escHtml(safeUrl)}" rel="noopener">Details</a>` : "") +
         `<button type="button" class="btn-sm" data-bookmark="${escHtml(ev.id)}" aria-pressed="false">Save</button>` +
@@ -174,9 +201,16 @@ export function renderCalendarHtml(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escHtml(doc.community)} | Calendriel</title>
 <style>
-:root{color-scheme:only light;--bg:#FFFFFF;--surface:#F2F4F8;--ink:#001970;--dim:#384C8F;--rule:#D6DAE8;--gold:#FFD100;--accent:#005DE0}
+:root{color-scheme:only light;--bg:#FFFFFF;--surface:#FAF3DD;--ink:#001970;--dim:#384C8F;--rule:#D6DAE8;--gold:#FFD100;--accent:#0568A4;--red:#C3002F;--red-border:#DE565D;--red-mist:#FEEFEF}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+body[data-cal-system="roman"]{background:var(--red-mist)}
+body[data-cal-system="roman"] .card{background:#FFFFFF;border-color:var(--red-border)}
+body[data-cal-system="roman"] h1,body[data-cal-system="roman"] h2{color:var(--red)}
+.cal-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:8px;border:1px solid var(--rule);background:#FFFFFF}
+.cal-btn{border:1px solid transparent;border-radius:6px;padding:.25rem .6rem;font-size:.82rem;font-weight:700;background:transparent;color:var(--ink);cursor:pointer}
+.cal-btn-hec[aria-pressed="true"]{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.cal-btn-rec[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#FFFFFF}
 main{max-width:60rem;margin:0 auto;padding:1.5rem 1rem}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:1rem;margin:1rem 0}
 .kpis{display:flex;gap:.75rem;flex-wrap:wrap;margin:.75rem 0}
@@ -198,17 +232,21 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;b
 @media (max-width:600px){.ev-row{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
-<body>
+<body data-cal-system="holocene">
 <main>
 <header>
   <div class="controls" style="justify-content:space-between">
     <h1>${escHtml(doc.community)}</h1>
     <div class="controls">
+      <div class="cal-toggle" role="group" aria-label="Calendar system">
+        <button id="cal-hec" type="button" class="cal-btn cal-btn-hec" aria-pressed="true">Holocene Earth</button>
+        <button id="cal-rec" type="button" class="cal-btn cal-btn-rec" aria-pressed="false">Roman Empire</button>
+      </div>
       <button id="toggle-motion" type="button" class="btn-sm">Pause motion</button>
       <button id="toggle-hud" type="button" class="btn-sm">Hide Mirror HUD</button>
     </div>
   </div>
-  <p class="meta">Topic: <strong>${escHtml(doc.topic)}</strong> | Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.</p>
+  <p class="meta">Topic: <strong>${escHtml(doc.topic)}</strong> | Today: <strong id="cal-today" data-hec="${escHtml(todayHec)}" data-rec="${escHtml(todayIso)}">${escHtml(todayHec)}</strong> | Calendriel is an open-source AI-powered Hero Agent from Colorado Startups.</p>
   <div class="kpis">
     <div class="kpi"><strong>${events.length}</strong><div class="meta">upcoming events</div></div>
     <div class="kpi"><strong>${doc.counts.sources}</strong><div class="meta">public feeds</div></div>

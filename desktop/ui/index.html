@@ -6,14 +6,18 @@
   <title>Calendriel | Mirror of Events Setup</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-cal-system="holocene">
   <main class="shell">
     <header class="topbar">
       <div>
         <h1>Calendriel</h1>
-        <p class="meta">Topic &amp; region community calendar builder | Open-source Apache-2.0</p>
+        <p class="meta">Topic &amp; region community calendar builder | <span id="cal-today">Holocene Earth 11,726</span> | Open-source Apache-2.0</p>
       </div>
       <div class="controls">
+        <div class="cal-toggle" role="group" aria-label="Calendar system">
+          <button id="cal-hec" type="button" class="cal-btn cal-btn-hec" aria-pressed="true">Holocene Earth</button>
+          <button id="cal-rec" type="button" class="cal-btn cal-btn-rec" aria-pressed="false">Roman Empire</button>
+        </div>
         <button id="toggle-motion" type="button" class="btn-sm">Pause motion</button>
         <button id="toggle-hud" type="button" class="btn-sm">Hide Mirror HUD</button>
       </div>

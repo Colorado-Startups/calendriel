@@ -1,4 +1,5 @@
 import { DUAL_SPEC_PROTOCOL_VERSIONS, LATEST_PROTOCOL_VERSION } from "@colorado-startups/character-kit/worker";
+import { safeHoloceneLabel } from "../../src/lib/holocene-earth.ts";
 import { validUrl } from "../../src/lib/ics-builder.ts";
 import { endMsOf, isExpired } from "../../src/lib/rss-builder.ts";
 import type { BuildDocument, EventRecord } from "../../src/lib/types.ts";
@@ -121,6 +122,7 @@ function summaryOf(e: EventRecord): Record<string, unknown> {
     id: e.id,
     title: e.title,
     start: e.start,
+    holoceneDate: safeHoloceneLabel(e.start),
     end: e.end,
     location: e.location,
     url: e.url,
