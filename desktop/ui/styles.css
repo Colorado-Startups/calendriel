@@ -6,6 +6,10 @@
   --dim: #384C8F;
   --rule: #D6DAE8;
   --gold: #FFD100;
+  --mist: #FAF3DD;
+  --red: #C3002F;
+  --red-border: #DE565D;
+  --red-mist: #FEEFEF;
 }
 * { box-sizing: border-box; }
 body {
@@ -14,6 +18,14 @@ body {
   color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, sans-serif;
 }
+body[data-cal-system="holocene"] .card { background: var(--mist); border-color: #9E8107; }
+body[data-cal-system="roman"] { background: var(--red-mist); }
+body[data-cal-system="roman"] .card { background: #FFFFFF; border-color: var(--red-border); }
+body[data-cal-system="roman"] h1, body[data-cal-system="roman"] h2 { color: var(--red); }
+.cal-toggle { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; border: 1px solid var(--rule); background: #FFFFFF; }
+.cal-btn { border: 1px solid transparent; border-radius: 6px; padding: .25rem .6rem; font-size: .82rem; font-weight: 700; background: transparent; color: var(--ink); cursor: pointer; }
+.cal-btn-hec[aria-pressed="true"] { background: var(--gold); border-color: var(--ink); color: var(--ink); }
+.cal-btn-rec[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #FFFFFF; }
 .shell { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem; }
 .topbar, .hud-head, .controls { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }

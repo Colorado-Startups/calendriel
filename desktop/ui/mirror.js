@@ -106,4 +106,69 @@
 
   applyPrefs();
   updateHud();
+
+  var LS_CAL = "calendriel_system_v1";
+  var calMode = "holocene";
+  try { if (localStorage.getItem(LS_CAL) === "roman") calMode = "roman"; } catch (e) {}
+  var HEC_MONTHS = [["Dawn",31],["Rise",31],["Bright",31],["Zenith",31],["Blaze",31],["Amber",31],["Balance",30],["Ember",30],["Twilight",30],["Core",30],["Crystal",30],["Spark",29]];
+  var EQ_TERMS = [[485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],[156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],[70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],[45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
+  function eqMst(yr) {
+    var y = (yr - 2000) / 1000, j0 = 2451623.80984 + 365242.37404 * y + 0.05169 * y * y - 0.00411 * y * y * y - 0.00057 * y * y * y * y;
+    var T = (j0 - 2451545.0) / 36525.0, W = 35999.373 * T - 2.47, r = Math.PI / 180;
+    var dL = 1 + 0.0334 * Math.cos(W * r) + 0.0007 * Math.cos(2 * W * r), S = 0;
+    for (var i = 0; i < EQ_TERMS.length; i++) S += EQ_TERMS[i][0] * Math.cos((EQ_TERMS[i][1] + EQ_TERMS[i][2] * T) * r);
+    return Math.floor((((j0 + 0.00001 * S / dL - 69 / 86400 - 2440587.5) * 86400000) - 25200000) / 86400000) * 86400000;
+  }
+  function moonMst(k) {
+    var T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T, r = Math.PI / 180;
+    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4;
+    var E = 1 - 0.002516 * T - 0.0000074 * T2;
+    var M = (2.5534 + 29.1053567 * k - 0.0000014 * T2 - 0.00000011 * T3) * r;
+    var Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4) * r;
+    var F = (160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4) * r;
+    var O = (124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3) * r;
+    var q = Math.round(((((k % 1) + 1) % 1) * 4)) % 4, c;
+    if (q === 0 || q === 2) {
+      c = (q === 0 ? -0.4072 : -0.40614) * Math.sin(Mp) + (q === 0 ? 0.17241 : 0.17302) * E * Math.sin(M) +
+          (q === 0 ? 0.01608 : 0.01614) * Math.sin(2 * Mp) + (q === 0 ? 0.01039 : 0.01043) * Math.sin(2 * F) +
+          (q === 0 ? 0.00739 : 0.00734) * E * Math.sin(Mp - M) + (q === 0 ? -0.00514 : -0.00515) * E * Math.sin(Mp + M) -
+          0.00017 * Math.sin(O);
+    } else {
+      c = -0.62801 * Math.sin(Mp) + 0.17172 * E * Math.sin(M) - 0.01183 * E * Math.sin(Mp + M) +
+          0.00862 * Math.sin(2 * Mp) + 0.00804 * Math.sin(2 * F) + 0.00454 * E * Math.sin(Mp - M) -
+          0.00017 * Math.sin(O);
+      var W = 0.00306 - 0.00038 * E * Math.cos(M) + 0.00026 * Math.cos(Mp);
+      c += q === 1 ? W : -W;
+    }
+    return Math.floor((((jde + c - 69 / 86400 - 2440587.5) * 86400000) - 25200000) / 86400000) * 86400000;
+  }
+  function mstIsoNow() { return new Date(Date.now() - 25200000).toISOString().slice(0, 10); }
+  function hecToday() {
+    var iso = mstIsoNow(), yr = Number(iso.slice(0, 4)), ms = Date.parse(iso + "T00:00:00Z"), s = eqMst(yr);
+    if (ms < s) { yr -= 1; s = eqMst(yr); }
+    var yLen = Math.round((eqMst(yr + 1) - s) / 86400000), doy = Math.round((ms - s) / 86400000) + 1, rem = doy;
+    var approxK = (ms / 86400000 + 2440587.5 - 2451550.09766) / 29.530588861, st = Math.floor(approxK * 4) - 2, bS = st, bM = moonMst(st / 4);
+    for (var p = st + 1; p <= st + 6; p++) { var pm = moonMst(p / 4); if (pm <= ms && pm >= bM) { bM = pm; bS = p; } }
+    var qi = ((bS % 4) + 4) % 4, off = Math.round((ms - bM) / 86400000);
+    var lKinds = ["New","First","Full","Last"], lPfx = ["Seed","Glow","Wane","Still"];
+    var lunar = off === 0 ? lKinds[qi] : (lPfx[qi] + " " + off);
+    for (var i = 0; i < HEC_MONTHS.length; i++) {
+      var l = i === 11 ? (yLen >= 366 ? 30 : 29) : HEC_MONTHS[i][1];
+      if (rem <= l) return lunar + ", " + HEC_MONTHS[i][0] + " " + rem + ", " + (yr + 9700) + " (" + iso + ")";
+      rem -= l;
+    }
+    return lunar + ", Dawn 1, " + (yr + 9700);
+  }
+  function applyCal() {
+    var isHec = calMode === "holocene";
+    document.body.setAttribute("data-cal-system", calMode);
+    var hb2 = document.getElementById("cal-hec"), rb2 = document.getElementById("cal-rec"), lbl = document.getElementById("cal-today");
+    if (hb2) hb2.setAttribute("aria-pressed", isHec ? "true" : "false");
+    if (rb2) rb2.setAttribute("aria-pressed", isHec ? "false" : "true");
+    if (lbl) lbl.textContent = isHec ? hecToday() : ("Roman Empire " + mstIsoNow());
+  }
+  var cH = document.getElementById("cal-hec"), cR = document.getElementById("cal-rec");
+  if (cH) cH.addEventListener("click", function () { calMode = "holocene"; try { localStorage.setItem(LS_CAL, calMode); } catch (e) {} applyCal(); });
+  if (cR) cR.addEventListener("click", function () { calMode = "roman"; try { localStorage.setItem(LS_CAL, calMode); } catch (e) {} applyCal(); });
+  applyCal();
 })();
